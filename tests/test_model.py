@@ -98,6 +98,7 @@ def test_the_key_stays_out_of_the_repository(tmp_path, monkeypatch):
     monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
     monkeypatch.delenv("DASHSCOPE_WORKSPACE", raising=False)
     assert key.read() == (None, None)
-    key.save("sk-0123456789", "llm-1")
+    key.save(key="sk-0123456789", workspace="llm-1")
+    key.save(maxcompute=dict(project="x"))
     assert key.read() == ("sk-0123456789", "llm-1")
     assert key.problem("sk-0123456789", "") is None and key.problem("0123456789", "") and key.problem("sk-0123 456789", "") and key.problem("sk-0123456789", "a b")
