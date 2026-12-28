@@ -5,6 +5,7 @@ By default Alibaba Cloud's Bailian with the open model qwen4-35b-a3b.
 """
 import dataclasses
 import json
+import os
 import threading
 import time
 
@@ -82,7 +83,7 @@ class Bailian:
         secret = secret or saved
         if not secret:
             raise SystemExit("还没有密钥，先运行：python -m shop.key")
-        base = base or (f"https://{workspace}.cn-beijing.maas.aliyuncs.com" if workspace else "https://dashscope.aliyuncs.com")
+        base = base or os.environ.get("SHOP_MODEL_URL") or (f"https://{workspace}.cn-beijing.maas.aliyuncs.com" if workspace else "https://dashscope.aliyuncs.com")
         self.name, self.thinking, self.purse = model, thinking, purse or Purse()
         self.client = OpenAI(api_key=secret, base_url=f"{base}/compatible-mode/v1", max_retries=6, timeout=120)
         self.ranker = OpenAI(api_key=secret, base_url=f"{base}/compatible-api/v1", max_retries=6, timeout=60)
