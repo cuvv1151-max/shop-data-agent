@@ -2,7 +2,6 @@
 
     python -m shop.build          # data/shop.duckdb, a few seconds
 """
-import sys
 import time
 from pathlib import Path
 

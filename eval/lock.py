@@ -8,7 +8,6 @@ sees the first question; the program and the documents before the test.
 import hashlib
 import json
 import sys
-from pathlib import Path
 
 from shop import ROOT
 

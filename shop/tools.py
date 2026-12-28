@@ -10,7 +10,6 @@ import sqlglot
 from sqlglot import exp
 
 from . import quality
-from .build import COLUMNS
 from .lineage import DIALECT, Queries
 
 ROWS, SECONDS = 50, 20
