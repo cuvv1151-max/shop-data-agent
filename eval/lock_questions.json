@@ -1,0 +1,13 @@
+{
+ "eval/dev.jsonl": "054d291b7976a17cb113675258bf8298c9c85d4a116d6b0b0f5f8fdfa01c520b",
+ "eval/knowledge_v1/1-\u6307\u6807\u624b\u518c.md": "9224dc7d668feab70597a3e14537e9710785a8a7349518a2c6689373ec32c95f",
+ "eval/knowledge_v1/2-\u8868\u8bf4\u660e.md": "4e8e0cde11b042fd996624faff45c6e20fe4ae035e269b69d1b903331bfd487e",
+ "eval/knowledge_v1/3-\u4e1a\u52a1\u89c4\u5219.md": "b50d3b31bde7165889dc2f067dcad0c4e6362f545e5cdbd18dbc4f791bfc49d4",
+ "eval/knowledge_v1/4-\u53d8\u66f4\u8bb0\u5f55.md": "d4b1db5ce137149562956617aec25e226ea28fab2ebf6c93a3fd88c26cbe9431",
+ "eval/knowledge_v1/5-\u6392\u67e5\u624b\u518c.md": "159158c0859d581acfdf991f6816d48fdcf7011489eadc673ddb14081a5bba2f",
+ "eval/knowledge_v1/approved.json": "0c8bdb2ecd7f88f146cf039eaa15bfea2caf8f8680cf76dad4f2bc1f133c9c88",
+ "eval/make.py": "a43db4dc26c34b0983eb5d2cd26f94e45d8b8548a833e63185b5c69614c57465",
+ "eval/score.py": "0363afd71f3e7f21ac8fcd06851ee6831c71cd1b4448b91e3f100c20bbc911a6",
+ "eval/test.jsonl": "513577e0ce9430eced13bd77fd349d5a2cc886dc760ef576bc1933f984264d01",
+ "plan.md": "8ff382ba2b3d1a3b0018c584b65bf31ae68590da6105df4f39e2c85cb154cc1e"
+}
