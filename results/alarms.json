@@ -1,0 +1,434 @@
+{
+ "seed": 20261230,
+ "alarms_on_clean_data": {
+  "quality": 0,
+  "documents": 0
+ },
+ "faults": [
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-07-07",
+    "hour": 11
+   },
+   "found": true
+  },
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-05-26",
+    "hour": 14
+   },
+   "found": true
+  },
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-08-03",
+    "hour": 11
+   },
+   "found": true
+  },
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-06-24",
+    "hour": 11
+   },
+   "found": true
+  },
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-08-15",
+    "hour": 13
+   },
+   "found": true
+  },
+  {
+   "fault": "half_day",
+   "how": {
+    "day": "2018-05-21",
+    "hour": 11
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-05-20",
+    "state": "SP"
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-01-28",
+    "state": "SP"
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-02-27",
+    "state": "RJ"
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-03-27",
+    "state": "RJ"
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-07-21",
+    "state": "MG"
+   },
+   "found": true
+  },
+  {
+   "fault": "no_state",
+   "how": {
+    "day": "2018-05-23",
+    "state": "MG"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_orders",
+    "first": "2018-08-01",
+    "last": "2018-08-04"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_orders",
+    "first": "2018-04-01",
+    "last": "2018-04-03"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_items",
+    "first": "2018-03-26",
+    "last": "2018-03-29"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_items",
+    "first": "2018-06-17",
+    "last": "2018-06-19"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_payments",
+    "first": "2018-06-21",
+    "last": "2018-06-24"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_payments",
+    "first": "2018-07-08",
+    "last": "2018-07-11"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_reviews",
+    "first": "2018-03-30",
+    "last": "2018-04-01"
+   },
+   "found": true
+  },
+  {
+   "fault": "twice",
+   "how": {
+    "table": "ods_order_reviews",
+    "first": "2018-08-09",
+    "last": "2018-08-10"
+   },
+   "found": true
+  },
+  {
+   "fault": "short_zip",
+   "how": {},
+   "found": true
+  },
+  {
+   "fault": "names_cut",
+   "how": {
+    "keep": 11
+   },
+   "found": true
+  },
+  {
+   "fault": "names_cut",
+   "how": {
+    "keep": 12
+   },
+   "found": true
+  },
+  {
+   "fault": "names_cut",
+   "how": {
+    "keep": 16
+   },
+   "found": true
+  },
+  {
+   "fault": "zips_cut",
+   "how": {
+    "start": "5"
+   },
+   "found": true
+  },
+  {
+   "fault": "zips_cut",
+   "how": {
+    "start": "6"
+   },
+   "found": true
+  },
+  {
+   "fault": "zips_cut",
+   "how": {
+    "start": "4"
+   },
+   "found": true
+  },
+  {
+   "fault": "late",
+   "how": {
+    "task": "dim_product",
+    "day": "2018-08-21",
+    "clock": "10:07"
+   },
+   "found": true
+  },
+  {
+   "fault": "late",
+   "how": {
+    "task": "dwd_order",
+    "day": "2018-08-08",
+    "clock": "09:07"
+   },
+   "found": true
+  },
+  {
+   "fault": "late",
+   "how": {
+    "task": "dwd_order_review",
+    "day": "2018-08-03",
+    "clock": "11:06"
+   },
+   "found": true
+  },
+  {
+   "fault": "late",
+   "how": {
+    "task": "dws_seller_month",
+    "day": "2018-08-09",
+    "clock": "08:04"
+   },
+   "found": true
+  }
+ ],
+ "sql_changes": [
+  {
+   "table": "ads_ops_daily",
+   "new": "order_date < date '2018-02-01' or is_valid",
+   "different": 5,
+   "marked": 5,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_ops_daily",
+   "new": "sum(case when is_valid then goods + freight else 0 end)",
+   "different": 2,
+   "marked": 2,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_finance_monthly",
+   "new": "else paid end",
+   "different": 5,
+   "marked": 5,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_delivery_monthly",
+   "new": "quantile_disc(delivery_days, 0.8)",
+   "different": 2,
+   "marked": 2,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_repeat_monthly",
+   "new": "<= 60",
+   "different": 2,
+   "marked": 2,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_pay_monthly",
+   "new": "installments > 2",
+   "different": 2,
+   "marked": 2,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_seller_board",
+   "new": "m.orders >= 5",
+   "different": 3,
+   "marked": 3,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dwd_order",
+   "new": "as date) < cast(o.order_estimated",
+   "different": 12,
+   "marked": 12,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dwd_order_pay",
+   "new": "payment_type = 'boleto'",
+   "different": 8,
+   "marked": 8,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dwd_order_distance",
+   "new": "6400",
+   "different": 3,
+   "marked": 3,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dim_customer",
+   "new": "customer_id",
+   "different": 10,
+   "marked": 10,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dws_seller_month",
+   "new": "where true",
+   "different": 7,
+   "marked": 7,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dim_product",
+   "new": "'other')",
+   "different": 7,
+   "marked": 7,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dws_order",
+   "new": "coalesce(g.goods, p.paid, 0)",
+   "different": 10,
+   "marked": 10,
+   "missed": [],
+   "only_marked": 0
+  }
+ ],
+ "harmless_changes": [
+  {
+   "table": "ads_ops_daily",
+   "new": "-- 每日运营报表：",
+   "different": 0,
+   "marked": 0,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "ads_finance_monthly",
+   "new": "sum( voucher )",
+   "different": 0,
+   "marked": 0,
+   "missed": [],
+   "only_marked": 0
+  },
+  {
+   "table": "dws_buyer",
+   "new": "numbered",
+   "different": 0,
+   "marked": 0,
+   "missed": [],
+   "only_marked": 0
+  }
+ ],
+ "sentences": [
+  {
+   "new": "商品金额合计，含运费，按下单日期算",
+   "found": true
+  },
+  {
+   "new": "首单后 30 天内又下了有效订单的客户，占",
+   "found": true
+  },
+  {
+   "new": "承诺日当天签收算迟到",
+   "found": true
+  },
+  {
+   "new": "只取最早回复的那一条",
+   "found": true
+  },
+  {
+   "new": "当月有效订单不少于 5 单",
+   "found": true
+  },
+  {
+   "new": "所有金额都是人民币",
+   "found": true
+  },
+  {
+   "new": "可用范围是 2016-09-04 到 2018-10-17",
+   "found": true
+  },
+  {
+   "new": "可以直接关联",
+   "found": true
+  }
+ ]
+}
