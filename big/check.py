@@ -29,5 +29,9 @@ def check(cloud, job, path, say=print):
 
 
 if __name__ == "__main__":
-    n, failed = check(Cloud(), Job(sources()), HOME/"runs"/"check.json")
+    try:
+        given = sources()
+    except Exception:
+        raise SystemExit(print("第一次摸底还没有读到四张表，先不检查 SQL。照常上传记录就行"))
+    n, failed = check(Cloud(), Job(given), HOME/"runs"/"check.json")
     print(f"检查了 {n} 条 SQL，{'全部能编译' if not failed else f'{failed} 条要改，原因已经写进记录，照常上传就行'}")

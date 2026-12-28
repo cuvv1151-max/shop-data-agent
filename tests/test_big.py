@@ -60,7 +60,9 @@ def test_a_query_that_fails_is_written_down_and_the_rest_goes_on(odps, tmp_path,
             raise RuntimeError("ODPS-0130161: account LTAI0123456789 has no such function")
         return real(sql, hints)
     monkeypatch.setattr(odps, "execute_sql", sometimes)
-    cloud.secret = "LTAI0123456789"
+    cloud.secret, cloud.project = "LTAI0123456789", "my_logs"
+    assert cloud.explain(RuntimeError("no privilege on projects/my_logs, principal: RAM$someone@example.com:shopdata, ALIYUN$13800000000, uid 1234567890123456")) == (
+        "RuntimeError: no privilege on projects/***, principal: ***, ***, uid ***")
     assert look.look(cloud, tmp_path/"look.json", lambda *a, **k: None) == 2
     out = json.loads((tmp_path/"look.json").read_text(encoding="utf-8"))["queries"]
     assert "***" in out["广告信息：价格"]["error"] and "LTAI" not in json.dumps(out) and "rows" in out["行为：最热的类目"]

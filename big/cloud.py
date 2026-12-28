@@ -124,11 +124,11 @@ class Cloud:
             return reader.read_all()
 
     def hide(self, text):
-        """A text without the name of the account or the project."""
+        """A text without the key, the name or number of the account, and the name of the project."""
         for word in (self.secret, self.project):
             if word:
                 text = text.replace(word, "***")
-        return text
+        return re.sub(r"(?i)\b(aliyun|ram)\$[^\s,;'\"\]})]+|\bLTAI\w+|\b\d{16}\b|[\w.+-]+@[\w-]+(\.[\w-]+)+", "***", text)
 
     def explain(self, error):
         return self.hide(f"{type(error).__name__}: {error}")[:1500]
