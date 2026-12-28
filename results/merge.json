@@ -1,0 +1,70 @@
+{
+ "tables": {
+  "ads_category_monthly": {
+   "rows": 1282,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_delivery_monthly": {
+   "rows": 580,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_distance_monthly": {
+   "rows": 117,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_finance_monthly": {
+   "rows": 25,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_ops_daily": {
+   "rows": 634,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_pay_monthly": {
+   "rows": 87,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_repeat_monthly": {
+   "rows": 23,
+   "only_before": 0,
+   "only_after": 0
+  },
+  "ads_seller_board": {
+   "rows": 2415,
+   "only_before": 0,
+   "only_after": 0
+  }
+ },
+ "seconds_before": 0.565,
+ "seconds_after": 0.753,
+ "repeated_pieces": [
+  {
+   "files": [
+    "ads_delivery_monthly",
+    "ads_distance_monthly"
+   ],
+   "sql": "SELECT o.order_id, c.customer_state AS state, CAST(o.order_delivered_customer_date AS DATE) AS delivered_date, CAST(o.order_delivered_customer_date AS DATE) <= CAST(o.order_estimated_delivery_date AS DATE) AS is_on_time, CAST(o.order_delivered_customer_date AS DATE) - CAST(o.order_purchase_timestamp AS DATE) AS delivery_days FROM ods_orders AS o JOIN ods_customers AS c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' AND NOT o.order_delivered_customer_date IS NULL"
+  },
+  {
+   "files": [
+    "ads_finance_monthly",
+    "ads_pay_monthly"
+   ],
+   "sql": "SELECT order_id, SUM(payment_value) AS paid, SUM(CASE WHEN payment_type = 'voucher' THEN payment_value ELSE 0 END) AS voucher FROM ods_order_payments GROUP BY order_id"
+  },
+  {
+   "files": [
+    "ads_finance_monthly",
+    "ads_ops_daily"
+   ],
+   "sql": "SELECT order_id, SUM(price) AS goods, SUM(freight_value) AS freight FROM ods_order_items GROUP BY order_id"
+  }
+ ],
+ "repeated_pieces_after": []
+}
