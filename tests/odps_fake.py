@@ -1,5 +1,6 @@
 """MaxCompute on this computer: the same SQL, translated and run by DuckDB on a small made-up copy of Taobao's tables."""
 import datetime as dt
+import re
 import types
 
 import duckdb
@@ -28,6 +29,29 @@ def tables(con):
         cast(random() < 0.05 as bigint) as occupation, case when random() < 0.3 then null else cast(floor(random() * 4) as bigint) + 1 end as new_user_class_level from range(850)""")
 
 
+SUMMARY = """resource cost: cpu 1.50 Core * Min, memory 3.00 GB * Min
+inputs:
+\tbigdata_public_dataset.commerce.behavior_log: 40200 (1073741824 bytes)
+Job run time: 3.000
+M1:
+\tinstance count: 4
+\trun time: 2.000
+\tinstance time:
+\t\tmin: 1.000, max: 2.000, avg: 1.500
+\tinput records:
+\t\tTableScan1: 40200  (min: 10000, max: 10200, avg: 10050)
+\toutput records:
+\t\tStreamLineWrite1: 20000  (min: 5000, max: 5000, avg: 5000)
+R2_1:
+\tinstance count: 5
+\trun time: 1.000
+\tinstance time:
+\t\tmin: 0.000, max: 1.000, avg: 0.200
+\tinput records:
+\t\tStreamLineRead1: 20000  (min: 1000, max: 12000, avg: 4000)
+"""
+
+
 class Reader(list):
     def __enter__(self):
         return self
@@ -36,29 +60,50 @@ class Reader(list):
         pass
 
 
+class Summary(dict):
+    summary_text = SUMMARY
+
+
 class Odps:
     def __init__(self):
         self.con, self.asked = duckdb.connect(":memory:"), []
         tables(self.con)
         self.con.execute("set schema = 'memory.main'")
 
+    def statement(self, sql):
+        """Creates and overwrites tables the way MaxCompute does: only the partitions that the query brings are replaced."""
+        if made := re.match(r"create table if not exists (\w+) \((.*?)\)( partitioned by \((.*?)\))?( lifecycle \d+)?$", sql):
+            return self.con.execute(f"create table if not exists {made[1]} ({made[2]}{f', {made[4]}' if made[4] else ''})")
+        if put := re.match(r"insert overwrite table (\w+)( partition \(([\w, ]+)\))?\s+(select.*)$", sql, re.S):
+            query = re.sub(r"\bdistribute by .*$", "", put[4], flags=re.S)
+            self.con.execute(f"create or replace temp table came as {self.translated(query)}")
+            self.con.execute(f"delete from {put[1]}"+(f" where ({put[3]}) in (select ({put[3]}) from came)" if put[3] else ""))
+            return self.con.execute(f"insert into {put[1]} select * from came")
+        return self.con.execute(self.translated(sql))
+
+    @staticmethod
+    def translated(sql):
+        return sqlglot.transpile(sql, read="hive", write="duckdb")[0]
+
     def execute_sql_cost(self, sql, hints=None):
         return types.SimpleNamespace(input_size=2**30, complexity=1.0, udf_num=0)
 
     def execute_sql(self, sql, hints=None):
         self.asked.append((sql, hints))
-        out = self.con.execute(sqlglot.transpile(sql, read="hive", write="duckdb")[0])
+        out = self.statement(re.sub(r"--.*", "", sql).strip())
         columns, rows = [Column(d[0], "string") for d in out.description or []], out.fetchall() if out.description else []
         records = Reader([(c.name, x) for c, x in zip(columns, r)] for r in rows)
         now = dt.datetime(2026, 12, 29)
-        return types.SimpleNamespace(start_time=now, end_time=now+dt.timedelta(seconds=3), open_reader=lambda: records,
-                                     get_task_cost=lambda: types.SimpleNamespace(cpu_cost=100, memory=200, input_size=2**30))
+        return types.SimpleNamespace(start_time=now, end_time=now+dt.timedelta(seconds=3), open_reader=lambda **how: records,
+                                     get_task_summary=lambda: Summary(Cost=dict(CPU=100, Memory=200, Input=2**30)))
 
     def get_table(self, name, project=None, schema=None):
         columns = self.con.execute("select column_name, data_type from information_schema.columns where table_catalog = ? and table_name = ? order by ordinal_position",
-                                   [project, name]).fetchall()
+                                   [project or "memory", name]).fetchall()
         columns = [Column(c, "string" if t == "VARCHAR" else "double" if t == "DOUBLE" else "bigint") for c, t in columns]
-        return types.SimpleNamespace(reload=lambda: None, size=2**30, table_schema=types.SimpleNamespace(columns=columns, partitions=[]))
+        whole = Reader()
+        whole.read_all = lambda: self.con.execute(f"select * from {name}").to_arrow_table()
+        return types.SimpleNamespace(reload=lambda: None, size=2**30, table_schema=types.SimpleNamespace(columns=columns, partitions=[]), open_reader=lambda arrow: whole)
 
 
 __all__ = ["Odps", "Record"]

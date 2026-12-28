@@ -34,12 +34,12 @@ def views(schema):
                 continue
             text = ours in ("kind", "place") or ours == "price"
             parts.append(f"`{found}` as {ours}" if text else f"cast(`{found}` as bigint) as {ours}")
-        out[table] = f"(select {', '.join(parts)} from {PUBLIC}.{TABLES[table]}) t"
+        out[table] = f"(select {', '.join(parts)} from {PUBLIC}.{TABLES[table]})"
     return out, missing
 
 
 def queries(v):
-    b, i, a, u = v["behavior"], v["impressions"], v["ads"], v["users"]
+    b, i, a, u = (f"{v[table]} t" for table in ("behavior", "impressions", "ads", "users"))
     gaps = lambda *names: ", ".join(GAP.format(n, n) for n in names)
     day = DAY.format(ts="ts")
     same = "count(*) as different_rows, sum(n) as all_rows, sum(n - 1) as extra_rows, max(n) as most"
