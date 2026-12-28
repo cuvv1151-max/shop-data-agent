@@ -112,7 +112,7 @@ def differences(cloud, a, b, table=None, columns=None):
 
 def fetch(cloud, table, where=""):
     """The rows of a report as {column: value}, sorted."""
-    got = cloud.run(f"取 {table}", f"select * from {table} {where}", rows=True)
+    got = cloud.run(f"取 {table}", f"select * from {table} {where}", rows="all")
     return sorted((dict(zip(got["columns"], r)) for r in got["rows"]), key=lambda r: json.dumps(r, sort_keys=True, ensure_ascii=False, default=str))
 
 

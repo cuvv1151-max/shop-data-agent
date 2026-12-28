@@ -9,7 +9,7 @@ import time
 import pyarrow.parquet as parquet
 
 from . import DATA, HOME, local
-from .build import COLUMNS, PARTS, REAL, REPORTS, TEXT, WHOLE, Job, build, create, sources
+from .build import COLUMNS, PARTS, REAL, REPORTS, TEXT, WHOLE, Job, build, create, fetch, sources
 from .cloud import Cloud
 
 WHO = "uid % 100 = 37"
@@ -72,7 +72,7 @@ def sample(cloud, given, path, folder=DATA/"sample", say=print):
     out = dict(who=WHO, raw={t: raw[t].num_rows for t in RAW}, users=len(set(raw["behavior"].column("uid").to_pylist())), local_seconds=round(seconds, 1), reports={},
                billed=round(sum(r["billed"] for r in records), 3))
     for table in REPORTS:
-        theirs = keyed(table, cloud.table(f"{table}_s").to_pylist())
+        theirs = keyed(table, fetch(cloud, f"{table}_s"))
         wrong = unlike(table, ours[table], theirs)
         out["reports"][table] = dict(rows=len(ours[table].keys() | theirs.keys()), different=len(wrong), examples=wrong[:5])
         say(f"  {table:24}{out['reports'][table]['rows']:9,} 行，不一致 {len(wrong)} 行", flush=True)

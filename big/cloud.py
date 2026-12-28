@@ -119,7 +119,7 @@ class Cloud:
             return None
 
     def table(self, name):
-        """A whole table as an Arrow table, through the tunnel."""
+        """A whole table without partitions as an Arrow table, through the tunnel."""
         with self.odps.get_table(name).open_reader(arrow=True) as reader:
             return reader.read_all()
 
