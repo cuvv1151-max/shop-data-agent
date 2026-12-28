@@ -13,7 +13,9 @@ from shop import ROOT
 
 LOCKED = dict(
     questions=["plan.md", "eval/dev.jsonl", "eval/test.jsonl", "eval/make.py", "eval/score.py", "eval/knowledge_v1/*"],
-    program=["shop/*.py", "sql/*.sql", "sql/seeds/*.csv", "knowledge/*", "eval/run.py", "eval/lock.py", "requirements.txt"])
+    program=["shop/*.py", "sql/*.sql", "sql/seeds/*.csv", "knowledge/*", "eval/run.py", "eval/lock.py", "requirements.txt"],
+    taobao_questions=["big/plan.md", "eval/taobao_dev.jsonl", "eval/taobao_test.jsonl", "eval/taobao_make.py", "eval/score.py"],
+    taobao_program=["shop/*.py", "big/business.py", "big/checks.py", "big/sql/*.sql", "big/knowledge/*", "big/results/*", "eval/run.py", "eval/lock.py", "requirements.txt"])
 
 
 def path(part):

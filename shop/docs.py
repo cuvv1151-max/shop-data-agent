@@ -76,7 +76,7 @@ def meanings(entry, queries):
 
 
 def approve(folder=KNOWLEDGE, sql=ROOT/"sql"):
-    queries = Queries(sql)
+    queries = sql if isinstance(sql, Queries) else Queries(sql)
     seen = {e.id: dict(text=digest(e), sql=meanings_far(e, queries)) for e in read(folder)}
     path = Path(folder)/"approved.json"
     path.write_text(json.dumps(seen, ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
@@ -108,7 +108,7 @@ def ancestors(queries, table, column):
 
 def changed(folder=KNOWLEDGE, sql=ROOT/"sql"):
     """What speaks against entries before the data are looked at: a text that nobody has approved, or SQL that says something else now."""
-    path, queries, out = Path(folder)/"approved.json", Queries(sql), {}
+    path, queries, out = Path(folder)/"approved.json", sql if isinstance(sql, Queries) else Queries(sql), {}
     approved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     for e in read(folder):
         known, why = approved.get(e.id), []

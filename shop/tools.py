@@ -62,8 +62,8 @@ def plain(x):
 class Tools:
     """The tools on one connection to the warehouse. `doubtful` are the document entries that wait for a second look."""
 
-    def __init__(self, con, index=None, doubtful=(), queries=None, k=5):
-        self.con, self.index, self.doubtful, self.queries, self.k = con, index, dict(doubtful), queries or Queries(), k
+    def __init__(self, con, index=None, doubtful=(), queries=None, k=5, checks=quality):
+        self.con, self.index, self.doubtful, self.queries, self.k, self.checks = con, index, dict(doubtful), queries or Queries(), k, checks
 
     def search_docs(self, query: str) -> dict:
         out = []
@@ -123,18 +123,19 @@ class Tools:
         return out
 
     def check_quality(self, table: str | None = None, day: str | None = None) -> dict:
-        if table and table not in quality.KEYS and table != "ops_task_run":
+        checks = self.checks
+        if table and table not in checks.KEYS and table != "ops_task_run":
             return dict(error=f"没有表 {table}")
         try:
             days = quality.period(day) if day else None
         except ValueError:
             return dict(error="日期要写成 2018-08-09 这样，月份写成 2018-08")
-        order = {t: n for n, t in enumerate([t for t in quality.KEYS if t.startswith("ods_")]+self.queries.order())}
-        found = sorted(quality.check(self.con, table, None, self.queries), key=lambda f: order.get(f["table"], 99))
+        order = {t: n for n, t in enumerate([t for t in checks.KEYS if t.startswith("ods_")]+self.queries.order())}
+        found = sorted(checks.check(self.con, table, None, self.queries), key=lambda f: order.get(f["table"], 99))
         scope = f"{table} 和它的上游" if table else "全部表"
         show = lambda f: dict(rule=AS_CAUSE.get(f["rule"], f["rule"]), table=f["table"], text=f["text"], **{k: f[k] for k in ("first_day", "last_day") if k in f})
         here = [show(f) for f in found if not days or quality.concerns(f, *days)]
-        out = dict(checked=f"{scope}，{quality.FIRST} 到 {quality.LAST}"+(f"，只看 {day}" if day else ""), problems=here or "没有发现问题")
+        out = dict(checked=f"{scope}，{checks.FIRST} 到 {checks.LAST}"+(f"，只看 {day}" if day else ""), problems=here or "没有发现问题")
         if elsewhere := [show(f) for f in found if days and not quality.concerns(f, *days)]:
             out["on_other_days"] = elsewhere[:5]
         return out

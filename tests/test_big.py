@@ -5,7 +5,7 @@ import json
 import pytest
 
 from big import build as b
-from big import check, compare, key, look, sample
+from big import business, check, checks, compare, key, look, sample
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
 
@@ -211,3 +211,40 @@ def test_the_stages_of_a_job():
     s = stages(SUMMARY)
     assert s["M1"]["machines"] == 4 and s["R2_1"] == dict(machines=5, seconds=1., slowest=1., average=.2, most_rows=12000, average_rows=4000)
     assert stages(None) == {} == stages("nothing of the kind")
+
+
+def test_the_lineage_of_the_pipeline():
+    q = business.queries()
+    for table in (*b.LANDING, *b.WORK):
+        assert q.columns[table] == [*b.COLUMNS[table], *b.PARTS[table]], table           # the queries name their columns as the tables do
+    assert q.order()[0] == "ods_tb_behavior" and set(q.columns) == {*b.LANDING, *b.WORK, *look.TABLES.values()}
+    assert q.origin("ads_tb_funnel", "bought") >= {("behavior_log", "btag"), ("behavior_log", "time_stamp")}
+    assert "ads_tb_ad_daily" not in q.impact("behavior_log") and {"ads_tb_ad_daily", "ads_tb_segment"} <= set(q.impact("adv_raw_sample"))
+    assert set(q.impact("user_profile")) == {"ads_tb_segment"} and set(q.impact("adv_ad_feature", "cate_id")) == {"dwd_tb_impression", "ads_tb_ad_daily"}
+
+
+def test_the_second_business_uses_the_same_program(built, odps, tmp_path):
+    """The reports in a file of their own, and the agent's tools on it."""
+    import duckdb
+
+    from shop import faults
+    from shop.agent import SCHEMA_ONLY, Agent
+    from shop.tools import Tools
+    with duckdb.connect(str(tmp_path/"taobao.duckdb")) as con:
+        for table in b.REPORTS:
+            rows = odps.con.execute(f"select * from {table}").to_arrow_table()
+            con.execute(f"create table {table} as select * from rows")
+    con = faults.connect(db=tmp_path/"taobao.duckdb")
+    tools = Tools(con, None, {}, business.queries(), checks=checks)
+    assert tools.check_quality()["problems"] == "没有发现问题" and "error" in tools.check_quality("dws_order")
+    assert tools.get_lineage("user_profile", "down")["reports"] == ["ads_tb_segment"]
+    text = Agent(None, tools, SCHEMA_ONLY, business.TAOBAO).system
+    assert "今天是 2017-05-14" in text and "ads_tb_funnel(" in text and "dws_order" not in text
+    con.close()
+    with duckdb.connect(str(tmp_path/"taobao.duckdb")) as con:
+        con.execute("delete from ads_tb_retention where dt = '2017-05-02'")
+        con.execute("insert into ads_tb_segment select * from ads_tb_segment limit 1")
+    con = faults.connect(db=tmp_path/"taobao.duckdb")
+    found = Tools(con, None, {}, business.queries(), checks=checks).check_quality(day="2017-05")["problems"]
+    assert {(p["rule"], p["table"]) for p in found} == {("数据缺失", "ads_tb_retention"), ("数据重复", "ads_tb_segment")}
+    con.close()

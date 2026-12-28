@@ -71,13 +71,14 @@ def create(office):
 def main():
     import uvicorn
 
-    from . import key
+    from . import business, key
     from .model import Bailian
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--business", choices=["olist", "taobao"], default="olist")
     given = parser.parse_args()
-    app = create(Office(Bailian() if key.read()[0] else None))
+    app = create(Office(Bailian() if key.read()[0] else None, business=business.find(given.business)))
     print(f"在浏览器里打开 http://127.0.0.1:{given.port}，按 Ctrl+C 停止", flush=True)
     uvicorn.run(app, host=given.host, port=given.port, log_level="warning")
 

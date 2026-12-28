@@ -2,9 +2,11 @@
 
     python -m eval.run dev runs/dev1 --arms schema final      # once each, with a mark for right and wrong
     python -m eval.run test                                   # all three ways, every question three times, into runs/test
+    python -m eval.run taobao_dev runs/taobao1                # the same for the second line of business, with questions of its own
 """
 import argparse
 import concurrent.futures
+import dataclasses
 import datetime as dt
 import importlib.metadata
 import json
@@ -14,16 +16,29 @@ import time
 import traceback
 from pathlib import Path
 
-from shop.agent import FULL, SCHEMA_ONLY, Office
-from shop.docs import KNOWLEDGE
+from shop.agent import FULL, OWN, SCHEMA_ONLY, Office
+from shop.business import find
 from shop.model import OverBudget
 
 from . import lock
 from .score import judge, questions, table
 
 FIRST = Path(__file__).resolve().parent/"knowledge_v1"
-ARMS = dict(schema=(SCHEMA_ONLY, None), first=(FULL, FIRST), final=(FULL, KNOWLEDGE))       # the way to work, and the documents it has
+ARMS = dict(schema=(SCHEMA_ONLY, None), first=(FULL, FIRST), final=(FULL, OWN))         # the way to work, and the documents it has
 NAMES = dict(schema="只给表结构", first="知识库初版", final="知识库改进版")
+
+
+@dataclasses.dataclass(frozen=True)
+class Set:
+    """A set of questions: whose business it asks about, the ways to compare, and what has to be locked before a test."""
+    business: str
+    arms: tuple
+    questions: str
+    program: str
+
+
+SETS = {"dev": Set("olist", ("schema", "first", "final"), "questions", "program"), "taobao_dev": Set("taobao", ("schema", "final"), "taobao_questions", "taobao_program")}
+SETS |= {name.replace("dev", "test"): s for name, s in SETS.items()}
 
 
 def one(office, way, question, repeat):
@@ -62,13 +77,13 @@ def readable(line):
         return False
 
 
-def run(asked, folder, arms, repeats, model, workers=8, marks=False, say=print):
+def run(asked, folder, arms, repeats, model, workers=8, marks=False, say=print, business="olist"):
     """Asks what has not been asked yet. Returns how many could not be answered because the service did not respond."""
     import openai
     folder, writing, lost, stop = Path(folder), threading.Lock(), [], threading.Event()
     folder.mkdir(parents=True, exist_ok=True)
     jobs = [(arm, q, k) for arm in arms for done in [finished(folder/f"{arm}.jsonl")] for k in range(repeats) for q in asked if (q["id"], k) not in done]
-    offices = {arm: Office(model, ARMS[arm][1]) for arm in dict.fromkeys(a for a, _, _ in jobs)}
+    offices = {arm: Office(model, ARMS[arm][1], find(business)) for arm in dict.fromkeys(a for a, _, _ in jobs)}
     say(f"要问 {len(jobs)} 次，已经有 {len(asked)*len(arms)*repeats-len(jobs)} 次", flush=True)
     count = 0
 
@@ -110,36 +125,37 @@ def where(error):
     return type(error).__name__+(f"（{Path(ours[-1].filename).name} 第 {ours[-1].lineno} 行）" if ours else "")
 
 
-def about(model, arms, repeats):
+def about(model, arms, repeats, kind=SETS["dev"]):
     """What the run was made with."""
     package = lambda name: importlib.metadata.version(name)
     return dict(date=str(dt.date.today()), model=model.name, thinking=getattr(model, "thinking", None), arms=arms, repeats=repeats,
-                python=platform.python_version(), system=platform.system(), questions=lock.state("questions"), program=lock.state("program"),
+                python=platform.python_version(), system=platform.system(), questions=lock.state(kind.questions), program=lock.state(kind.program),
                 packages={n: package(n) for n in ("duckdb", "sqlglot", "langgraph", "pymilvus", "milvus-lite", "openai")})
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("set", choices=["dev", "test"])
+    parser.add_argument("set", choices=list(SETS))
     parser.add_argument("folder", nargs="?")
-    parser.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=list(ARMS))
     parser.add_argument("--repeats", type=int)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--only", nargs="+", help="some questions by their ids, on the dev set")
     parser.add_argument("--think", action="store_true", help="let the model think before it speaks, on the dev set")
     given = parser.parse_args()
-    test = given.set == "test"
-    if bad := lock.changed("questions")+(lock.changed("program") if test else []):
+    kind, test = SETS[given.set], given.set.endswith("test")
+    if bad := lock.changed(kind.questions)+(lock.changed(kind.program) if test else []):
         raise SystemExit(f"锁定以后改过，不能运行：{'、'.join(bad)}")
-    if test and (given.only or given.repeats or given.folder or given.think or len(given.arms) != 3):
-        raise SystemExit("正式测试没有选项：三组、80 道题、每题三遍，写进 runs/test")
+    if test and (given.only or given.repeats or given.folder or given.think or given.arms):
+        raise SystemExit(f"正式测试没有选项：{len(kind.arms)} 组、全部正式题、每题三遍，写进 runs/{given.set}")
+    arms = given.arms or list(kind.arms)
     from shop.model import Bailian
     model = Bailian(**(dict(thinking=True) if given.think else {}))
     folder, repeats = Path(given.folder or f"runs/{given.set}"), 3 if test else given.repeats or 1
     asked = [q for q in questions(given.set) if not given.only or q["id"] in given.only]
-    lost = run(asked, folder, given.arms, repeats, model, given.workers, marks=not test)
+    lost = run(asked, folder, arms, repeats, model, given.workers, marks=not test, business=kind.business)
     text, _ = table(folder, {q["id"]: q for q in questions(given.set)})
-    (folder/"about.json").write_text(json.dumps(about(model, given.arms, repeats), ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
+    (folder/"about.json").write_text(json.dumps(about(model, arms, repeats, kind), ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
     print(f"\n{text}\n\n到现在一共花了 {model.purse.spent:.2f} 元（按标价算）")
     if lost:
         raise SystemExit(f"有 {len(lost)} 次没跑成（{'、'.join(sorted(set(lost)))}）。再粘贴一次同样的命令，会接着跑。")

@@ -14,17 +14,14 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from . import docs, faults, search
-from .lineage import Queries
+from .business import OLIST
 from .tools import CAUSES, SPECS, Tools, schema
 
 TURNS, REPAIRS, RETURNS = 10, 2, 2          # model calls per question, repairs of a failing query, answers sent back
 LONGEST = 9000                              # letters of one tool result that the model gets to see
 FOUND_BY_CHECKS = ("数据缺失", "数据重复", "关联失败", "产出延迟")      # causes that the quality checks can confirm
-TODAY = "2018-08-22"
 
-BASE = f"""你是一家电商公司的数据助手，回答同事关于经营数据的问题。今天是 {TODAY}。
-
-怎么做：
+BASE = """怎么做：
 - 用工具查，不凭印象回答。问题要的那个数，让 SQL 直接算出来，不要自己心算；规则里写明的数除外。
 - SQL 报错时，看清报错再改。
 - 数据里没有的，final_answer 的 status 填 not_found，说明缺什么；不要猜，也不要用别的数字代替。
@@ -47,6 +44,7 @@ class Way:
 
 SCHEMA_ONLY = Way("schema", ("run_sql",), BASE+WITHOUT)
 FULL = Way("full")
+OWN = object()                              # stands for the documents of the business itself
 
 
 class State(TypedDict):
@@ -87,9 +85,9 @@ def near(a, b):
 
 
 class Agent:
-    def __init__(self, model, tools, way=FULL):
+    def __init__(self, model, tools, way=FULL, business=OLIST):
         self.model, self.tools, self.way = model, tools, way
-        self.system = f"{way.rules}\n\n表结构：\n{schema(tools.con)}"
+        self.system = f"{business.about}今天是 {business.today}。\n\n{way.rules}\n\n表结构：\n{schema(tools.con)}"
         self.specs = [SPECS[name] for name in way.tools]+[SPECS["final_answer"]]
         graph = StateGraph(State)
         graph.add_node("think", self.think)
@@ -221,18 +219,20 @@ class Agent:
 
 class Office:
     """What the agents share: the model, the documents with their index, and the lineage. Every agent gets its own connection."""
+    business = OLIST
 
-    def __init__(self, model, folder=docs.KNOWLEDGE):
-        self.model, self.folder, self.queries = model, folder, Queries()
-        self.index = search.Index(docs.read(folder), model) if folder else None
-        self.known = docs.changed(folder) if folder else {}
+    def __init__(self, model, folder=OWN, business=OLIST):
+        self.model, self.business, self.queries = model, business, business.queries()
+        self.folder = business.knowledge if folder is OWN else folder
+        self.index = search.Index(docs.read(self.folder), model) if self.folder else None
+        self.known = docs.changed(self.folder, self.queries) if self.folder else {}
 
     def tools(self, fault=None, **how):
-        con = faults.connect(fault, **how)
-        return Tools(con, self.index, docs.doubtful(con, self.folder, known=self.known) if self.folder else {}, self.queries)
+        con = faults.connect(fault, db=self.business.db, **how)
+        return Tools(con, self.index, docs.doubtful(con, self.folder, known=self.known) if self.folder else {}, self.queries, checks=self.business.checks)
 
     def agent(self, way=FULL, fault=None, **how):
-        return Agent(self.model, self.tools(fault, **how), way)
+        return Agent(self.model, self.tools(fault, **how), way, self.business)
 
 
 def main(question):
