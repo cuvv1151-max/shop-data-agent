@@ -1,0 +1,1181 @@
+{
+ "metric.orders": {
+  "text": "33243a5da373",
+  "sql": {
+   "ads_ops_daily.orders": "8581e8d241e4",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.valid_orders": {
+  "text": "951b562750be",
+  "sql": {
+   "ads_ops_daily.valid_orders": "9cb4a423553e",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.gmv": {
+  "text": "01210de7d725",
+  "sql": {
+   "ads_ops_daily.gmv": "42e335739c17",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.income": {
+  "text": "ab23541e99e0",
+  "sql": {
+   "ads_finance_monthly.income": "14787674b1e3",
+   "ads_finance_monthly.month": "e0137d9163a7",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.voucher": "1c0e542824bf"
+  }
+ },
+ "metric.paid": {
+  "text": "53a4f44938f2",
+  "sql": {
+   "dws_order.paid": "f2bcb4724307",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807"
+  }
+ },
+ "metric.freight": {
+  "text": "4a7bc8ab3698",
+  "sql": {
+   "dws_order.freight": "fa8da6491408",
+   "ads_finance_monthly.freight_income": "0ce18e246bb9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.freight": "b94b5ef5f612",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1"
+  }
+ },
+ "metric.voucher": {
+  "text": "d547e47f435b",
+  "sql": {
+   "dws_order.voucher": "1c0e542824bf",
+   "ads_finance_monthly.voucher": "cfaa1ec5c391",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1"
+  }
+ },
+ "metric.aov": {
+  "text": "b72b2b1201f4",
+  "sql": {
+   "ads_ops_daily.aov": "86ab2b17dc47",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.buyers": {
+  "text": "6ccb0df1f893",
+  "sql": {
+   "ads_ops_daily.buyers": "123835852cf8",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.new_buyers": {
+  "text": "149b1517f9b6",
+  "sql": {
+   "dws_buyer.first_date": "648543eddb8d",
+   "ads_repeat_monthly.new_buyers": "2df09a7537c9",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.repeat_rate": {
+  "text": "49ac3283e908",
+  "sql": {
+   "ads_repeat_monthly.repeat_rate": "7f2f3d2c7774",
+   "ads_repeat_monthly.repeat_buyers": "b80b0953ce80",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dws_buyer.first_date": "648543eddb8d",
+   "dws_buyer.second_date": "088669310c6c",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.cancel_rate": {
+  "text": "7ec214f7a7b9",
+  "sql": {
+   "ads_ops_daily.cancel_rate": "d2ec5c47f5b8",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.on_time_rate": {
+  "text": "66d4a06c094b",
+  "sql": {
+   "ads_delivery_monthly.on_time_rate": "27ac9b542a0a",
+   "ads_delivery_monthly.on_time_orders": "bdf7d196aa1b",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "metric.delivery_days": {
+  "text": "78ce05c98005",
+  "sql": {
+   "dws_order.delivery_days": "4ffff97eb991",
+   "ads_delivery_monthly.avg_days": "e83ee566b7b8",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.delivery_days": "51fadc8393c4",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "metric.p90_days": {
+  "text": "6e9ad8117932",
+  "sql": {
+   "ads_delivery_monthly.p90_days": "d782d803948c",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.delivery_days": "51fadc8393c4",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.delivery_days": "4ffff97eb991",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "metric.score": {
+  "text": "d112fa9eb246",
+  "sql": {
+   "dws_order.score": "9473f5039f4b",
+   "dws_seller_month.score": "7695788f5ad9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.bad_rate": {
+  "text": "a026786af665",
+  "sql": {
+   "dws_order.score": "9473f5039f4b",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638"
+  }
+ },
+ "metric.review_rate": {
+  "text": "fcceeb2ce54d",
+  "sql": {
+   "dws_order.score": "9473f5039f4b",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dwd_order.is_delivered": "3aad60cdb952"
+  }
+ },
+ "metric.installment_rate": {
+  "text": "a5912eee8720",
+  "sql": {
+   "ads_pay_monthly.installment_rate": "617677adc0a0",
+   "dws_order.installments": "b0b995f9444e",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.installments": "4cb240022508",
+   "dwd_order_pay.main_type": "fab0265e185a",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.main_type": "7e2f51ea03fc",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.pay_share": {
+  "text": "bc43854854b8",
+  "sql": {
+   "ads_pay_monthly.orders": "59f24df48d00",
+   "dws_order.main_type": "7e2f51ea03fc",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.main_type": "fab0265e185a",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "metric.category_goods": {
+  "text": "35ee6494558a",
+  "sql": {
+   "ads_category_monthly.goods": "6824f9499164",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_product.category": "0ed74ee803b8",
+   "dim_product.category_zh": "c04beb5fa73f",
+   "dim_product.product_id": "e841b62cc968",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.category": "2efb1ad91254",
+   "dwd_order_item.category_zh": "110ad8c6e616",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.category_orders": {
+  "text": "02a714d42954",
+  "sql": {
+   "ads_category_monthly.orders": "d82ce7f50880",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_product.category": "0ed74ee803b8",
+   "dim_product.category_zh": "c04beb5fa73f",
+   "dim_product.product_id": "e841b62cc968",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.category": "2efb1ad91254",
+   "dwd_order_item.category_zh": "110ad8c6e616",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.active_sellers": {
+  "text": "d8231bf355c9",
+  "sql": {
+   "dws_seller_month.seller_id": "ea6a265e5fc3",
+   "dws_seller_month.month": "4cad281a75b3",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.seller_level": {
+  "text": "face56e58c3c",
+  "sql": {
+   "ads_seller_board.level": "ab8b4c0480cb",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dws_order.score": "9473f5039f4b",
+   "dws_seller_month.month": "4cad281a75b3",
+   "dws_seller_month.on_time_rate": "043cf5081571",
+   "dws_seller_month.orders": "f31c915a3809",
+   "dws_seller_month.score": "7695788f5ad9",
+   "dws_seller_month.seller_id": "ea6a265e5fc3"
+  }
+ },
+ "metric.items_per_order": {
+  "text": "600de2491e93",
+  "sql": {
+   "dws_order.items": "2f56fd35e73e",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474"
+  }
+ },
+ "metric.distance": {
+  "text": "f56ca0c7e7de",
+  "sql": {
+   "dwd_order_distance.km": "3b9fcfd64566",
+   "ads_distance_monthly.band": "86405f0a966e",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.zip": "4399d016242e",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dim_seller.zip": "ff8deac306cf",
+   "dim_zip.lat": "69222b92353f",
+   "dim_zip.lng": "e34173b951f0",
+   "dim_zip.zip": "2435b3933cb2",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order.zip": "07d7da6c719a",
+   "dwd_order_item.line": "19a7be40b4a8",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order_distance.order_id": "78ac39c5b2b3",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "metric.multi_seller": {
+  "text": "0fcfb04c2f08",
+  "sql": {
+   "dws_order.sellers": "b70795d9e5b6",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d"
+  }
+ },
+ "table.ads_ops_daily": {
+  "text": "39e109322a02",
+  "sql": {
+   "ads_ops_daily": "a3bbf8e1012b",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "table.ads_finance_monthly": {
+  "text": "dac535199f4f",
+  "sql": {
+   "ads_finance_monthly": "cc24d15ffce5",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.freight": "b94b5ef5f612",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.freight": "fa8da6491408",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.voucher": "1c0e542824bf"
+  }
+ },
+ "table.ads_delivery_monthly": {
+  "text": "43e2a3ca96c5",
+  "sql": {
+   "ads_delivery_monthly": "ffdf99924f50",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.delivery_days": "51fadc8393c4",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.delivery_days": "4ffff97eb991",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "table.ads_distance_monthly": {
+  "text": "fcfb7da6c7d8",
+  "sql": {
+   "ads_distance_monthly": "1078e932df5d",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.zip": "4399d016242e",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dim_seller.zip": "ff8deac306cf",
+   "dim_zip.lat": "69222b92353f",
+   "dim_zip.lng": "e34173b951f0",
+   "dim_zip.zip": "2435b3933cb2",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.delivery_days": "51fadc8393c4",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order.zip": "07d7da6c719a",
+   "dwd_order_distance.km": "3b9fcfd64566",
+   "dwd_order_distance.order_id": "78ac39c5b2b3",
+   "dwd_order_item.line": "19a7be40b4a8",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.delivery_days": "4ffff97eb991",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "table.ads_repeat_monthly": {
+  "text": "450a7aaf29d6",
+  "sql": {
+   "ads_repeat_monthly": "8b826925b38a",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dws_buyer.first_date": "648543eddb8d",
+   "dws_buyer.second_date": "088669310c6c",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "table.ads_category_monthly": {
+  "text": "2021f0d66f1e",
+  "sql": {
+   "ads_category_monthly": "d5f5f65746c0",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_product.category": "0ed74ee803b8",
+   "dim_product.category_zh": "c04beb5fa73f",
+   "dim_product.product_id": "e841b62cc968",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.category": "2efb1ad91254",
+   "dwd_order_item.category_zh": "110ad8c6e616",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766"
+  }
+ },
+ "table.ads_seller_board": {
+  "text": "3375d3938d42",
+  "sql": {
+   "ads_seller_board": "78793372db52",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dim_seller.state": "9d46f5b1ebed",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dws_order.score": "9473f5039f4b",
+   "dws_seller_month.goods": "c2a5ab1ed64d",
+   "dws_seller_month.month": "4cad281a75b3",
+   "dws_seller_month.on_time_rate": "043cf5081571",
+   "dws_seller_month.orders": "f31c915a3809",
+   "dws_seller_month.score": "7695788f5ad9",
+   "dws_seller_month.seller_id": "ea6a265e5fc3"
+  }
+ },
+ "table.ads_pay_monthly": {
+  "text": "4ddbea9c3bba",
+  "sql": {
+   "ads_pay_monthly": "6571b6acb9ce",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.installments": "4cb240022508",
+   "dwd_order_pay.main_type": "fab0265e185a",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dws_order.installments": "b0b995f9444e",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.main_type": "7e2f51ea03fc",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.paid": "f2bcb4724307"
+  }
+ },
+ "table.dws_order": {
+  "text": "f971b31c918f",
+  "sql": {
+   "dws_order": "005e0a14296d",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.delivery_days": "51fadc8393c4",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order.promised_date": "457b7b301220",
+   "dwd_order.state": "bd16036c95de",
+   "dwd_order.status": "539fe95f8ae9",
+   "dwd_order_item.freight": "b94b5ef5f612",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order_pay.installments": "4cb240022508",
+   "dwd_order_pay.main_type": "fab0265e185a",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638"
+  }
+ },
+ "table.dws_buyer": {
+  "text": "d86cc8998044",
+  "sql": {
+   "dws_buyer": "003f878ad61a",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dws_order.buyer_id": "889688ca8646",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dws_order.paid": "f2bcb4724307"
+  }
+ },
+ "table.dws_seller_month": {
+  "text": "be324cdd4632",
+  "sql": {
+   "dws_seller_month": "a533e3391522",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dws_order.score": "9473f5039f4b"
+  }
+ },
+ "table.dwd_order": {
+  "text": "75d2cd229ed6",
+  "sql": {
+   "dwd_order": "c31c067f7a1a",
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dim_customer.zip": "4399d016242e"
+  }
+ },
+ "table.dwd_order_item": {
+  "text": "35035cb0ee78",
+  "sql": {
+   "dwd_order_item": "1bb07fd2d76a",
+   "dim_product.category": "0ed74ee803b8",
+   "dim_product.category_zh": "c04beb5fa73f",
+   "dim_product.product_id": "e841b62cc968"
+  }
+ },
+ "table.dwd_order_pay": {
+  "text": "cf6fac3e24ff",
+  "sql": {
+   "dwd_order_pay": "79e653d5d770"
+  }
+ },
+ "table.dwd_order_review": {
+  "text": "d6649406ef68",
+  "sql": {
+   "dwd_order_review": "1d38918ecf4b"
+  }
+ },
+ "table.dwd_order_distance": {
+  "text": "3c456e537053",
+  "sql": {
+   "dwd_order_distance": "28970fbe44c1",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.zip": "4399d016242e",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dim_seller.zip": "ff8deac306cf",
+   "dim_zip.lat": "69222b92353f",
+   "dim_zip.lng": "e34173b951f0",
+   "dim_zip.zip": "2435b3933cb2",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order.zip": "07d7da6c719a",
+   "dwd_order_item.line": "19a7be40b4a8",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d"
+  }
+ },
+ "table.dim_customer": {
+  "text": "ae9c827b7c93",
+  "sql": {
+   "dim_customer": "0a78282a10cb"
+  }
+ },
+ "table.dim_product": {
+  "text": "c286fee6ca78",
+  "sql": {
+   "dim_product": "7b3341cd7421"
+  }
+ },
+ "table.dim_seller": {
+  "text": "ba887fd99928",
+  "sql": {
+   "dim_seller": "cc014428515e"
+  }
+ },
+ "table.dim_zip": {
+  "text": "fbdae984129a",
+  "sql": {
+   "dim_zip": "2883a20bfda9"
+  }
+ },
+ "table.ods_orders": {
+  "text": "255fbb468587",
+  "sql": {}
+ },
+ "table.ods_order_items": {
+  "text": "dab6877ab591",
+  "sql": {}
+ },
+ "table.ods_order_payments": {
+  "text": "9cf813747218",
+  "sql": {}
+ },
+ "table.ods_order_reviews": {
+  "text": "94b0e940680b",
+  "sql": {}
+ },
+ "table.ods_customers": {
+  "text": "7346a44bc26d",
+  "sql": {}
+ },
+ "table.ods_products": {
+  "text": "af73a69cb4af",
+  "sql": {}
+ },
+ "table.ods_sellers": {
+  "text": "0b7dee138607",
+  "sql": {}
+ },
+ "table.ods_geolocation": {
+  "text": "1a7ff026b6e4",
+  "sql": {}
+ },
+ "table.ods_category_names": {
+  "text": "5e5fbfb58a79",
+  "sql": {}
+ },
+ "table.seed_category_zh": {
+  "text": "509b2d032fb1",
+  "sql": {}
+ },
+ "table.ops_task_run": {
+  "text": "628ac9d5624a",
+  "sql": {}
+ },
+ "rule.buyer_id": {
+  "text": "7b61737308d8",
+  "sql": {
+   "dim_customer.buyer_id": "1273080df8b9",
+   "dwd_order.buyer_id": "804eecd525dc",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.valid_order": {
+  "text": "00868bb9ba88",
+  "sql": {
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.delivered": {
+  "text": "a7439d7e6e9b",
+  "sql": {
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.on_time_day": {
+  "text": "65f2224f5cce",
+  "sql": {
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.pay_join": {
+  "text": "e5efb6eca30b",
+  "sql": {
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.pay_count": "c37434850b23"
+  }
+ },
+ "rule.review_latest": {
+  "text": "38b12c0936b9",
+  "sql": {
+   "dwd_order_review.score": "d88e2dffa638"
+  }
+ },
+ "rule.zip_pad": {
+  "text": "bffd9c25e848",
+  "sql": {
+   "dim_customer.zip": "4399d016242e",
+   "dim_seller.zip": "ff8deac306cf"
+  }
+ },
+ "rule.geo_average": {
+  "text": "0bd4aa09760c",
+  "sql": {
+   "dim_zip.lat": "69222b92353f",
+   "dim_zip.lng": "e34173b951f0"
+  }
+ },
+ "rule.category_missing": {
+  "text": "947b92a6d2b9",
+  "sql": {
+   "dim_product.category": "0ed74ee803b8"
+  }
+ },
+ "rule.category_zh": {
+  "text": "403f060d1cf6",
+  "sql": {
+   "dim_product.category_zh": "c04beb5fa73f"
+  }
+ },
+ "rule.currency": {
+  "text": "ef7e8a925f47",
+  "sql": {
+   "dws_order.goods": "6c5dcda1cabe",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda"
+  }
+ },
+ "rule.date_range": {
+  "text": "01c2dac82e2a",
+  "sql": {
+   "dwd_order.order_date": "bd6e07e54318",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.which_date": {
+  "text": "110ee46eca73",
+  "sql": {
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.delivered_date": "2069873ea8f7"
+  }
+ },
+ "rule.ratio": {
+  "text": "707110919b0b",
+  "sql": {
+   "ads_delivery_monthly.on_time_rate": "27ac9b542a0a",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "rule.seller_share": {
+  "text": "132dbd445c93",
+  "sql": {
+   "dws_seller_month.orders": "f31c915a3809",
+   "dws_seller_month.goods": "c2a5ab1ed64d",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dwd_order_item.price": "a0e3e1375bda"
+  }
+ },
+ "rule.no_items": {
+  "text": "485a8f17d640",
+  "sql": {
+   "dws_order.items": "2f56fd35e73e",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474"
+  }
+ },
+ "rule.pay_gap": {
+  "text": "f4765ff7f0e4",
+  "sql": {
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.freight": "fa8da6491408",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dwd_order_item.freight": "b94b5ef5f612"
+  }
+ },
+ "rule.statuses": {
+  "text": "676a67e1ffe5",
+  "sql": {
+   "dwd_order.status": "539fe95f8ae9",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "rule.pay_types": {
+  "text": "b5147d8073d2",
+  "sql": {
+   "dwd_order_pay.main_type": "fab0265e185a"
+  }
+ },
+ "rule.not_available": {
+  "text": "a8a31e30754c",
+  "sql": {
+   "dws_order.order_id": "754266ad3766",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39"
+  }
+ },
+ "change.voucher_2017": {
+  "text": "e1d8d54fecd8",
+  "sql": {
+   "ads_finance_monthly.income": "14787674b1e3",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.voucher": "1c0e542824bf"
+  }
+ },
+ "change.gmv_2018": {
+  "text": "26ebe68c303d",
+  "sql": {
+   "ads_ops_daily.gmv": "42e335739c17",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "change.level_2018": {
+  "text": "0cb35cf0a396",
+  "sql": {
+   "ads_seller_board.level": "ab8b4c0480cb",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_seller.seller_id": "e93044fcbfaa",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.seller_id": "59e3c4644c2d",
+   "dwd_order_review.order_id": "6f9a17dc1a13",
+   "dwd_order_review.score": "d88e2dffa638",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dws_order.order_id": "754266ad3766",
+   "dws_order.score": "9473f5039f4b",
+   "dws_seller_month.month": "4cad281a75b3",
+   "dws_seller_month.on_time_rate": "043cf5081571",
+   "dws_seller_month.orders": "f31c915a3809",
+   "dws_seller_month.score": "7695788f5ad9",
+   "dws_seller_month.seller_id": "ea6a265e5fc3"
+  }
+ },
+ "change.merge_sql": {
+  "text": "65adcfdb31e2",
+  "sql": {
+   "dws_order.order_id": "754266ad3766",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39"
+  }
+ },
+ "runbook.gmv_vs_income": {
+  "text": "8b763cc6295d",
+  "sql": {
+   "ads_ops_daily.gmv": "42e335739c17",
+   "ads_finance_monthly.income": "14787674b1e3",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.voucher": "1c0e542824bf"
+  }
+ },
+ "runbook.split_change": {
+  "text": "2d61ec00bcd6",
+  "sql": {
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dwd_order.is_valid": "668c208f3d4e"
+  }
+ },
+ "runbook.sudden_drop": {
+  "text": "ef91cfbff159",
+  "sql": {
+   "dwd_order.order_date": "bd6e07e54318",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ },
+ "runbook.duplicates": {
+  "text": "63b1dd2343a8",
+  "sql": {
+   "dws_order.order_id": "754266ad3766",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39"
+  }
+ },
+ "runbook.join_failed": {
+  "text": "247bdf186c22",
+  "sql": {
+   "dwd_order.zip": "07d7da6c719a",
+   "dim_zip.zip": "2435b3933cb2",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.zip": "4399d016242e"
+  }
+ },
+ "runbook.late": {
+  "text": "7221e9555109",
+  "sql": {}
+ },
+ "runbook.impact": {
+  "text": "41199af5baee",
+  "sql": {
+   "dws_order.order_id": "754266ad3766",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_id": "b099ec4eeb39"
+  }
+ },
+ "runbook.compare_periods": {
+  "text": "f887c94e29e8",
+  "sql": {
+   "ads_ops_daily.gmv": "42e335739c17",
+   "ads_finance_monthly.income": "14787674b1e3",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.is_valid": "668c208f3d4e",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dwd_order.order_id": "b099ec4eeb39",
+   "dwd_order_item.order_id": "19dfab035474",
+   "dwd_order_item.price": "a0e3e1375bda",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
+   "dws_order.order_date": "3bcffdb5ef51",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order_pay.order_id": "12df043a2109",
+   "dwd_order_pay.paid": "b81112be2807",
+   "dwd_order_pay.voucher": "8fca6f798f44",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.paid": "f2bcb4724307",
+   "dws_order.voucher": "1c0e542824bf"
+  }
+ },
+ "runbook.small_sample": {
+  "text": "4d40d11d28af",
+  "sql": {
+   "ads_delivery_monthly.delivered_orders": "b4b2d9d1fbf8",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "event.black_friday": {
+  "text": "e884a3f65843",
+  "sql": {
+   "ads_ops_daily.orders": "8581e8d241e4",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "event.truck_strike": {
+  "text": "f908bfc3976f",
+  "sql": {
+   "ads_ops_daily.orders": "8581e8d241e4",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "event.post_strike": {
+  "text": "729fda167236",
+  "sql": {
+   "ads_delivery_monthly.on_time_rate": "27ac9b542a0a",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dim_customer.state": "a376e211b740",
+   "dwd_order.delivered_date": "2069873ea8f7",
+   "dwd_order.is_delivered": "3aad60cdb952",
+   "dwd_order.is_on_time": "52648e3198a8",
+   "dwd_order.state": "bd16036c95de",
+   "dws_order.delivered_date": "1ede4ceee137",
+   "dws_order.is_delivered": "5019dce968d1",
+   "dws_order.is_on_time": "ef06e3cb3cb8",
+   "dws_order.state": "f9a5887a0825"
+  }
+ },
+ "event.holidays": {
+  "text": "dc1b91812daa",
+  "sql": {
+   "ads_ops_daily.orders": "8581e8d241e4",
+   "dim_customer.customer_id": "8ca193e41803",
+   "dwd_order.order_date": "bd6e07e54318",
+   "dws_order.order_date": "3bcffdb5ef51"
+  }
+ },
+ "event.known_gaps": {
+  "text": "01d2a8799a74",
+  "sql": {
+   "dwd_order.ordered_at": "af64a35b195a",
+   "dim_customer.customer_id": "8ca193e41803"
+  }
+ }
+}
