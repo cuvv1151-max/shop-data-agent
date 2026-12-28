@@ -62,3 +62,12 @@ def test_the_sources_exist(queries):
             table, _, column = source.partition(".")
             assert table == "ops_task_run" or table in queries.columns and (not column or column in queries.columns[table]), (e.id, source)
     assert json.loads((ROOT/"knowledge"/"approved.json").read_text(encoding="utf-8")).keys() == {e.id for e in docs.read()}
+
+
+def test_the_query_of_a_metric_is_run_too(tmp_path, con):
+    entries = {e.id: e for e in docs.read()}
+    aov = entries["metric.aov"]
+    assert aov.example.startswith("select sum(goods) / count(*)") and aov.example in aov.text and "select" not in aov.prose
+    assert sum(bool(e.example) for e in entries.values()) >= 20
+    folder = edited(tmp_path, "select sum(goods) / count(*) from dws_order", "select sum(gods) / count(*) from dws_order", approve=True)
+    assert docs.doubtful(con, folder) == {"metric.aov": ["取数语句跑不通"]}

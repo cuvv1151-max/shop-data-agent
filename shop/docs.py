@@ -1,5 +1,5 @@
 """The company documents: about a hundred short entries, each with the columns it speaks about and, where that is possible, a query
-that must come back empty as long as the entry is true.
+that must come back empty as long as the entry is true. Metrics also bring a query to copy from; it is run too, so that it cannot rot.
 
     python -m shop.docs               # which entries need another look
     python -m shop.docs --approve     # somebody has looked: remember the texts and what the SQL says today
@@ -27,6 +27,17 @@ class Entry:
     sources: tuple      # "table" or "table.column"
     check: str          # a query that finds contradictions, or ""
     file: str
+
+    @property
+    def example(self):
+        """The query that shows how to get the figure, or "". The reader sees it as the last line of the text."""
+        found = re.search(r"^取数：`(.+)`$", self.text, re.M)
+        return found[1] if found else ""
+
+    @property
+    def prose(self):
+        """The text without that query, for the search."""
+        return re.sub(r"^取数：`.+`$", "", self.text, flags=re.M).strip()
 
 
 def read(folder=KNOWLEDGE):
@@ -115,15 +126,22 @@ def changed(folder=KNOWLEDGE, sql=ROOT/"sql"):
 
 
 def contradicted(con, folder=KNOWLEDGE):
-    """The entries whose own check finds something in the data."""
+    """The entries whose own check finds something in the data, or whose query to copy from does not work."""
     out = {}
     for e in read(folder):
+        if e.example:
+            try:
+                works = any(x is not None for row in con.execute(e.example).fetchall() for x in row)
+            except Exception:
+                works = False
+            if not works:
+                out[e.id] = ["取数语句跑不通"]
         if e.check:
             try:
                 if con.execute(f"select * from ({e.check}) limit 1").fetchall():
-                    out[e.id] = ["和数据不符"]
+                    out[e.id] = out.get(e.id, [])+["和数据不符"]
             except Exception as error:
-                out[e.id] = [f"检查语句跑不通：{str(error).splitlines()[0][:80]}"]
+                out[e.id] = out.get(e.id, [])+[f"检查语句跑不通：{str(error).splitlines()[0][:80]}"]
     return out
 
 

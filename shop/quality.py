@@ -4,6 +4,7 @@
 """
 import datetime as dt
 import random
+import re
 
 from .lineage import Queries
 
@@ -28,6 +29,7 @@ RELATIONS = [   # (from, column, to, column, the lowest share that may find a pa
     ("ods_order_payments", "order_id", "ods_orders", "order_id", .999),
     ("ods_order_reviews", "order_id", "ods_orders", "order_id", .999),
     ("ods_products", "product_category_name", "ods_category_names", "product_category_name", .99),
+    ("dim_customer", "zip", "dim_zip", "zip", .99),
     ("dwd_order", "zip", "dim_zip", "zip", .99),
     ("dim_seller", "zip", "dim_zip", "zip", .99),
     ("dwd_order", "order_id", "dwd_order_pay", "order_id", .999),
@@ -64,8 +66,15 @@ def joined(con, tables):
             share, = con.execute(f"select avg(case when {a} in (select {b} from {right}) then 1.0 else 0 end) from {left} "
                                  f"where {a} is not null").fetchone()
             if share < least:
-                yield finding("关联失败", left, f"{left}.{a} 只有 {share:.2%} 能在 {right}.{b} 里找到，正常应不低于 {least:.1%}",
+                yield finding("关联失败", left, f"{left}.{a} 只有 {share:.2%} 能在 {right}.{b} 里找到，正常应不低于 {least:.1%}"+lengths(con, left, a, right, b),
                               share=round(share, 4), other=right)
+
+
+def lengths(con, left, a, right, b):
+    """Whether the keys without a partner are written differently: all keys of the other table have one length, and theirs is another."""
+    short, long = con.execute(f"select min(length({b}::varchar)), max(length({b}::varchar)) from {right}").fetchone()
+    odd, = con.execute(f"select mode(length({a}::varchar)) from {left} where {a} not in (select {b} from {right} where {b} is not null)").fetchone()
+    return f"；找不到的大多是 {odd} 位，{right}.{b} 都是 {short} 位" if short == long and odd not in (None, short) else ""
 
 
 def complete(con, tables):
@@ -123,13 +132,25 @@ RULES = dict(重复数据=unique, 关联失败=joined, 数据缺失=complete, �
 
 
 def check(con, table=None, day=None, queries=None):
-    """All findings, or those for one table and everything it is made from; `day` keeps the ones that concern that day."""
+    """All findings, or those for one table and everything it is made from; `day` keeps the ones that concern that day or month."""
     tables = set(KEYS) if table is None else {table} | (queries or Queries()).upstream(table)
     found = [f for rule in RULES.values() for f in rule(con, tables)]
-    if day:
-        day = str(day)
-        found = [f for f in found if f.get("day", day) == day and f.get("first_day", day) <= day <= f.get("last_day", day)]
-    return found
+    return [f for f in found if concerns(f, *period(day))] if day else found
+
+
+def period(text):
+    """The first and the last day of "2018-08-09" or "2018-08"."""
+    text = str(text).strip()
+    if re.fullmatch(r"\d{4}-\d{2}", text):
+        first = dt.date.fromisoformat(text+"-01")
+        return first, (first+dt.timedelta(31)).replace(day=1)-dt.timedelta(1)
+    return (dt.date.fromisoformat(text),)*2
+
+
+def concerns(f, first, last):
+    """Whether a finding is about these days. One without a day concerns every day."""
+    start, end = f.get("day") or f.get("first_day"), f.get("day") or f.get("last_day")
+    return start is None or start <= str(last) and str(first) <= end
 
 
 def schedule(con, queries, days=30, seed=20180821):

@@ -1,6 +1,6 @@
 {
  "metric.orders": {
-  "text": "33243a5da373",
+  "text": "2e926ce300a0",
   "sql": {
    "ads_ops_daily.orders": "8581e8d241e4",
    "dim_customer.customer_id": "8ca193e41803",
@@ -9,7 +9,7 @@
   }
  },
  "metric.valid_orders": {
-  "text": "951b562750be",
+  "text": "b0a959a60e2c",
   "sql": {
    "ads_ops_daily.valid_orders": "9cb4a423553e",
    "dwd_order.is_valid": "668c208f3d4e",
@@ -20,7 +20,7 @@
   }
  },
  "metric.gmv": {
-  "text": "01210de7d725",
+  "text": "42cd96d62b00",
   "sql": {
    "ads_ops_daily.gmv": "42e335739c17",
    "dim_customer.customer_id": "8ca193e41803",
@@ -35,7 +35,7 @@
   }
  },
  "metric.income": {
-  "text": "ab23541e99e0",
+  "text": "1489d0c2ff85",
   "sql": {
    "ads_finance_monthly.income": "14787674b1e3",
    "ads_finance_monthly.month": "e0137d9163a7",
@@ -63,7 +63,7 @@
   }
  },
  "metric.freight": {
-  "text": "4a7bc8ab3698",
+  "text": "72c29b80b693",
   "sql": {
    "dws_order.freight": "fa8da6491408",
    "ads_finance_monthly.freight_income": "0ce18e246bb9",
@@ -78,7 +78,7 @@
   }
  },
  "metric.voucher": {
-  "text": "d547e47f435b",
+  "text": "67928546ac96",
   "sql": {
    "dws_order.voucher": "1c0e542824bf",
    "ads_finance_monthly.voucher": "cfaa1ec5c391",
@@ -93,22 +93,22 @@
   }
  },
  "metric.aov": {
-  "text": "b72b2b1201f4",
+  "text": "62abc1a104d6",
   "sql": {
    "ads_ops_daily.aov": "86ab2b17dc47",
+   "dws_order.goods": "6c5dcda1cabe",
+   "dws_order.is_valid": "6f722610058f",
    "dim_customer.customer_id": "8ca193e41803",
    "dwd_order.is_valid": "668c208f3d4e",
    "dwd_order.order_date": "bd6e07e54318",
    "dwd_order.order_id": "b099ec4eeb39",
    "dwd_order_item.order_id": "19dfab035474",
    "dwd_order_item.price": "a0e3e1375bda",
-   "dws_order.goods": "6c5dcda1cabe",
-   "dws_order.is_valid": "6f722610058f",
    "dws_order.order_date": "3bcffdb5ef51"
   }
  },
  "metric.buyers": {
-  "text": "6ccb0df1f893",
+  "text": "2834d4b817f2",
   "sql": {
    "ads_ops_daily.buyers": "123835852cf8",
    "dim_customer.buyer_id": "1273080df8b9",
@@ -120,7 +120,7 @@
   }
  },
  "metric.new_buyers": {
-  "text": "149b1517f9b6",
+  "text": "998e9dff2fa8",
   "sql": {
    "dws_buyer.first_date": "648543eddb8d",
    "ads_repeat_monthly.new_buyers": "2df09a7537c9",
@@ -135,7 +135,7 @@
   }
  },
  "metric.repeat_rate": {
-  "text": "49ac3283e908",
+  "text": "dc4e8e24b205",
   "sql": {
    "ads_repeat_monthly.repeat_rate": "7f2f3d2c7774",
    "ads_repeat_monthly.repeat_buyers": "b80b0953ce80",
@@ -154,7 +154,7 @@
   }
  },
  "metric.cancel_rate": {
-  "text": "7ec214f7a7b9",
+  "text": "76ce10dcd926",
   "sql": {
    "ads_ops_daily.cancel_rate": "d2ec5c47f5b8",
    "dim_customer.customer_id": "8ca193e41803",
@@ -165,7 +165,7 @@
   }
  },
  "metric.on_time_rate": {
-  "text": "66d4a06c094b",
+  "text": "224b08bb70cf",
   "sql": {
    "ads_delivery_monthly.on_time_rate": "27ac9b542a0a",
    "ads_delivery_monthly.on_time_orders": "bdf7d196aa1b",
@@ -182,7 +182,7 @@
   }
  },
  "metric.delivery_days": {
-  "text": "78ce05c98005",
+  "text": "8ac79a7e7c9b",
   "sql": {
    "dws_order.delivery_days": "4ffff97eb991",
    "ads_delivery_monthly.avg_days": "e83ee566b7b8",
@@ -232,7 +232,7 @@
   }
  },
  "metric.bad_rate": {
-  "text": "a026786af665",
+  "text": "8e0d35e119c9",
   "sql": {
    "dws_order.score": "9473f5039f4b",
    "dim_customer.customer_id": "8ca193e41803",
@@ -242,7 +242,7 @@
   }
  },
  "metric.review_rate": {
-  "text": "fcceeb2ce54d",
+  "text": "d1a88109c9d7",
   "sql": {
    "dws_order.score": "9473f5039f4b",
    "dws_order.is_delivered": "5019dce968d1",
@@ -254,7 +254,7 @@
   }
  },
  "metric.installment_rate": {
-  "text": "a5912eee8720",
+  "text": "544b0f25267e",
   "sql": {
    "ads_pay_monthly.installment_rate": "617677adc0a0",
    "dws_order.installments": "b0b995f9444e",
@@ -271,7 +271,7 @@
   }
  },
  "metric.pay_share": {
-  "text": "bc43854854b8",
+  "text": "3dd3fe9cc434",
   "sql": {
    "ads_pay_monthly.orders": "59f24df48d00",
    "dws_order.main_type": "7e2f51ea03fc",
@@ -286,7 +286,7 @@
   }
  },
  "metric.category_goods": {
-  "text": "35ee6494558a",
+  "text": "e073487a926b",
   "sql": {
    "ads_category_monthly.goods": "6824f9499164",
    "dim_customer.customer_id": "8ca193e41803",
@@ -306,7 +306,7 @@
   }
  },
  "metric.category_orders": {
-  "text": "02a714d42954",
+  "text": "1da0f7d78d64",
   "sql": {
    "ads_category_monthly.orders": "d82ce7f50880",
    "dim_customer.customer_id": "8ca193e41803",
@@ -325,7 +325,7 @@
   }
  },
  "metric.active_sellers": {
-  "text": "d8231bf355c9",
+  "text": "c247aeba302f",
   "sql": {
    "dws_seller_month.seller_id": "ea6a265e5fc3",
    "dws_seller_month.month": "4cad281a75b3",
@@ -341,7 +341,7 @@
   }
  },
  "metric.seller_level": {
-  "text": "face56e58c3c",
+  "text": "bfaa555ae70d",
   "sql": {
    "ads_seller_board.level": "ab8b4c0480cb",
    "dim_customer.customer_id": "8ca193e41803",
@@ -369,7 +369,7 @@
   }
  },
  "metric.items_per_order": {
-  "text": "600de2491e93",
+  "text": "99ef303bbeef",
   "sql": {
    "dws_order.items": "2f56fd35e73e",
    "dim_customer.customer_id": "8ca193e41803",
@@ -403,7 +403,7 @@
   }
  },
  "metric.multi_seller": {
-  "text": "0fcfb04c2f08",
+  "text": "28cdc2c70f47",
   "sql": {
    "dws_order.sellers": "b70795d9e5b6",
    "dim_customer.customer_id": "8ca193e41803",
@@ -966,7 +966,7 @@
   }
  },
  "change.gmv_2018": {
-  "text": "26ebe68c303d",
+  "text": "319286a81375",
   "sql": {
    "ads_ops_daily.gmv": "42e335739c17",
    "dim_customer.customer_id": "8ca193e41803",
@@ -1054,14 +1054,14 @@
   }
  },
  "runbook.sudden_drop": {
-  "text": "ef91cfbff159",
+  "text": "0c4c348e3392",
   "sql": {
    "dwd_order.order_date": "bd6e07e54318",
    "dim_customer.customer_id": "8ca193e41803"
   }
  },
  "runbook.duplicates": {
-  "text": "63b1dd2343a8",
+  "text": "304b84a9ca1b",
   "sql": {
    "dws_order.order_id": "754266ad3766",
    "dim_customer.customer_id": "8ca193e41803",
@@ -1069,7 +1069,7 @@
   }
  },
  "runbook.join_failed": {
-  "text": "247bdf186c22",
+  "text": "9e9518a67889",
   "sql": {
    "dwd_order.zip": "07d7da6c719a",
    "dim_zip.zip": "2435b3933cb2",
@@ -1078,7 +1078,7 @@
   }
  },
  "runbook.late": {
-  "text": "7221e9555109",
+  "text": "ed5c2aeaf420",
   "sql": {}
  },
  "runbook.impact": {

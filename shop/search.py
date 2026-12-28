@@ -70,7 +70,7 @@ class Index:
 
     @staticmethod
     def words(entry):
-        return f"{entry.title}\n{entry.text}\n{' '.join(entry.sources)}"
+        return f"{entry.title}\n{entry.prose}\n{' '.join(entry.sources)}"
 
     def candidates(self, query, way="both"):
         """Entry ids by one way or by both joined with reciprocal ranks."""

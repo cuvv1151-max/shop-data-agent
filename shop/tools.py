@@ -13,6 +13,7 @@ from . import quality
 from .lineage import DIALECT, Queries
 
 ROWS, SECONDS = 50, 20
+AS_CAUSE = {"重复数据": "数据重复"}         # the quality rules whose name differs from that of the cause
 CAUSES = ["统计日期不同", "是否含取消订单", "是否只算已签收", "是否含运费", "是否扣代金券", "付款与应付有差", "同一对象重复计入", "比率直接取平均",
           "口径变更", "观察期不够", "订单量变化", "客单价变化", "促销活动", "外部事件", "数据缺失", "数据重复", "关联失败", "产出延迟"]
 
@@ -31,15 +32,17 @@ SPECS = {s["function"]["name"]: s for s in [
     spec("run_sql", f"在 DuckDB 里执行一条只读查询，返回前 {ROWS} 行。金额、日期都是原生类型，日期写成 date '2018-05-01'。", ["sql"],
          sql=text("一条 SELECT 语句")),
     spec("check_quality", "检查数据质量：数据缺失、数据重复、关联失败、产出延迟、上下游对不上。结果按从上游到下游排列，排在最前面的通常是源头。",
-         table=text("只查这张表和它的所有上游；不填就查全部"), day=text("只看和这一天有关的问题，格式 2018-08-09")),
+         table=text("只查这张表和它的所有上游；不填就查全部"),
+         day=text("只看和这一天或这个月有关的问题，格式 2018-08-09 或 2018-08。问的是一个月就填月份，不要只填其中一天；不填就看全部日期")),
     spec("draw_chart", "把一条查询的结果画成图，给提问的人看。", ["title", "kind", "sql"], title=text("图的标题"),
          kind=text("图的类型", enum=["line", "bar"]), sql=text("一条 SELECT 语句，第一列是横轴，后面每列一条线或一组柱子")),
     spec("final_answer", "提交最终答案。每个问题最后都要调用一次，只调用一次。", ["status", "value", "answer", "evidence"],
          status=text("answered：已经回答；not_found：公司的数据和文档里没有答案", enum=["answered", "not_found"]),
-         value=text("问题要的那个结果本身：一个数、一个日期、一个名称，或者“是”“否”。数字不带单位和千分位，比率写成小数、保留四位，别的小数保留两位。"
-                    "只问原因、只问哪些表时留空"),
+         value=text("问题要的那个结果本身：一个数、一个日期、一个名称。问“是不是”“有没有”“……吗”时填“是”或“否”，理由写在 answer 里。"
+                    "数字不带单位和千分位，比率写成小数、保留四位，别的小数保留两位。只问原因、只问哪些表时留空"),
          answer=text("给提问人看的回答，三句以内，写明口径"),
-         causes=dict(type="array", items=text("原因", enum=CAUSES), description="问原因时填，只填确实成立的；没有问原因就留空"),
+         causes=dict(type="array", items=text("原因", enum=CAUSES), description="问原因时填，只填确实成立的；没有问原因就留空。"
+                     "数据缺失指有的时段、地区或记录没有进来；产出延迟指表出得晚、数据并不缺。两者不要混在一起"),
          tables=dict(type="array", items=text("表名"), description="问涉及哪些表时填：问影响就列受影响的报表，问问题出在哪就只列源头那一张；没有问就留空"),
          evidence=dict(type="array", items=text("文档条目编号，例如 metric.gmv；或者 get_lineage、check_quality"),
                        description="答案的依据：查到过的文档条目编号；由血缘得出的写 get_lineage，由质量检查得出的写 check_quality")),
@@ -98,7 +101,9 @@ class Tools:
             columns, rows = [d[0] for d in result.description], result.fetchmany(ROWS+1)
         except Exception as error:
             message = str(error).split("\n\n")[0]
-            return dict(error="查询超过 20 秒，已经停下" if "INTERRUPT" in message.upper() else message[:400])
+            if "INTERRUPT" in message.upper():
+                return dict(error="查询超过 20 秒，已经停下")
+            return dict(error=message[:400], **self.names(statements, message))
         finally:
             clock.cancel()
         out = dict(columns=columns, rows=[[plain(x) for x in r] for r in rows[:ROWS]])
@@ -106,19 +111,33 @@ class Tools:
             out["note"] = f"结果超过 {ROWS} 行，只显示前 {ROWS} 行"
         return out
 
+    def names(self, statements, message):
+        """After a wrong name: the columns that the tables in the query really have."""
+        if not statements or not re.match(r"(Binder|Catalog) Error", message):
+            return {}
+        parts = {c.alias for s in statements for c in s.find_all(exp.CTE)}
+        tables = sorted({t.name.lower() for s in statements for t in s.find_all(exp.Table)}-parts)
+        out = dict(columns={t: self.queries.columns[t] for t in tables if t in self.queries.columns})
+        if none := [t for t in tables if t not in self.queries.columns and t != "ops_task_run"]:
+            out["no_such_table"] = none
+        return out
+
     def check_quality(self, table: str | None = None, day: str | None = None) -> dict:
         if table and table not in quality.KEYS and table != "ops_task_run":
             return dict(error=f"没有表 {table}")
         try:
-            day = str(dt.date.fromisoformat(day)) if day else None
+            days = quality.period(day) if day else None
         except ValueError:
-            return dict(error="日期要写成 2018-08-09 这样")
+            return dict(error="日期要写成 2018-08-09 这样，月份写成 2018-08")
         order = {t: n for n, t in enumerate([t for t in quality.KEYS if t.startswith("ods_")]+self.queries.order())}
-        found = sorted(quality.check(self.con, table, day, self.queries), key=lambda f: order.get(f["table"], 99))
+        found = sorted(quality.check(self.con, table, None, self.queries), key=lambda f: order.get(f["table"], 99))
         scope = f"{table} 和它的上游" if table else "全部表"
-        return dict(checked=f"{scope}，{quality.FIRST} 到 {quality.LAST}"+(f"，只看 {day}" if day else ""),
-                    problems=[dict(rule=f["rule"], table=f["table"], text=f["text"], **{k: f[k] for k in ("first_day", "last_day") if k in f})
-                              for f in found] or "没有发现问题")
+        show = lambda f: dict(rule=AS_CAUSE.get(f["rule"], f["rule"]), table=f["table"], text=f["text"], **{k: f[k] for k in ("first_day", "last_day") if k in f})
+        here = [show(f) for f in found if not days or quality.concerns(f, *days)]
+        out = dict(checked=f"{scope}，{quality.FIRST} 到 {quality.LAST}"+(f"，只看 {day}" if day else ""), problems=here or "没有发现问题")
+        if elsewhere := [show(f) for f in found if days and not quality.concerns(f, *days)]:
+            out["on_other_days"] = elsewhere[:5]
+        return out
 
     def draw_chart(self, title: str, kind: str, sql: str) -> dict:
         result = self.run_sql(sql)

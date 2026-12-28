@@ -2,7 +2,9 @@
 import json
 
 from fake import Scripted, answer
+from shop import faults
 from shop.agent import REPAIRS, SCHEMA_ONLY, TURNS, Agent, as_number, near, written
+from shop.tools import Tools
 
 ASK = "2018 年 5 月的收入是多少？"
 LOOK, COUNT = [("search_docs", dict(query="收入怎么算"))], [("run_sql", dict(sql="select income from ads_finance_monthly where month = date '2018-05-01'"))]
@@ -116,3 +118,29 @@ def test_reading_numbers():
     assert (as_number("1,148,480.49"), as_number("95%"), as_number("圣保罗"), as_number("")) == (1148480.49, .95, None, None)
     assert written("不低于 0.95，满 10 单，90% 位置，1,278 单") == [.95, 10, .9, 1278]
     assert near(.0299, .029907) and near(1148480, 1148480.49) and not near(.95, .9) and not near(6128, 6150)
+
+
+def put(tools, question, *lines):
+    model = Scripted(*lines)
+    given, events = Agent(model, tools).ask(question)
+    return given, problems(events), model
+
+
+def test_a_yes_or_no_question_wants_a_yes_or_no(tools):
+    question = "2017 年 7 月的收入只比 6 月多一点，有没有口径上的原因？"
+    say = lambda value: [answer(value=value, evidence=["metric.income"], causes=["口径变更"])]
+    given, back, _ = put(tools, question, LOOK, say("口径变更"), say(""), say("是"))
+    assert "是" in back[0][0] and "是" in back[1][0] and back[2] == [] and given["value"] == "是"
+    assert put(tools, "运营日报的 GMV 含运费吗？", LOOK, [answer(value="否", evidence=["metric.income"])])[1] == [[]]
+    assert put(tools, "收入怎么算？", LOOK, [answer(value="签收口径", evidence=["metric.income"])])[1] == [[]]
+
+
+def test_a_fault_in_the_data_has_to_be_seen_by_the_checks(index, queries):
+    with faults.connect("half_day", day="2018-04-11") as broken:
+        tools = Tools(broken, index, {}, queries)
+        check = [("check_quality", dict(day="2018-04-11"))]
+        say = lambda *causes: [answer(causes=list(causes), tables=["ods_orders"], evidence=["check_quality"])]
+        _, back, model = put(tools, "2018-04-11 的订单怎么这么少？", check, say("数据缺失", "产出延迟"), say("数据缺失"))
+        assert "产出延迟" in back[0][0] and "数据缺失" not in back[0][0] and back[1] == [] and "11:" in model.seen[1][0][-1]["content"]
+        known = [answer(causes=["数据缺失"], evidence=["event.known_gaps"])]
+        assert put(tools, "2018-03-08 中午为什么没有订单？", [("search_docs", dict(query="已知的订单缺口"))], known)[1] == [[]]

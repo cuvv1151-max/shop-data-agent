@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from shop import build, tools as module
+from shop import build, faults, tools as module
 from shop.tools import ROWS, schema
 
 
@@ -69,3 +69,24 @@ def test_results_are_plain_data(tools):
 def test_the_schema_names_every_table(con, queries):
     text = schema(con)
     assert all(f"{t}(" in text for t in queries.columns)
+
+
+def test_a_month_finds_what_one_of_its_days_would_miss(index, queries):
+    with faults.connect("twice", table="ods_order_payments", first="2018-03-05", last="2018-03-09") as broken:
+        tools = module.Tools(broken, index, {}, queries)
+        month, day = tools.check_quality(day="2018-03"), tools.check_quality(day="2018-03-01")
+        assert (month["problems"][0]["rule"], month["problems"][0]["table"]) == ("数据重复", "ods_order_payments") and "on_other_days" not in month
+        assert all("first_day" not in p for p in day["problems"]) and day["on_other_days"][0]["first_day"] == "2018-03-05"
+        assert "error" in tools.check_quality(day="2018-13")
+
+
+def test_keys_that_lost_their_zeros_are_named_where_it_happened(index, queries):
+    with faults.connect("short_zip") as broken:
+        first, *others = module.Tools(broken, index, {}, queries).check_quality("ads_distance_monthly")["problems"]
+        assert first["table"] == "dim_customer" and "大多是 4 位，dim_zip.zip 都是 5 位" in first["text"] and {p["table"] for p in others} == {"dwd_order"}
+
+
+def test_a_wrong_name_comes_back_with_the_right_ones(tools):
+    out = tools.run_sql("with a as (select goods from ads_ops_daily) select sum(goods) from a join nope on true")
+    assert "gmv" in out["columns"]["ads_ops_daily"] and out["no_such_table"] == ["nope"]
+    assert "columns" not in tools.run_sql("selec 1") and "columns" not in tools.run_sql("select 'a'::integer as x")

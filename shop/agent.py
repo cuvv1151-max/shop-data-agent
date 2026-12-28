@@ -19,6 +19,7 @@ from .tools import CAUSES, SPECS, Tools, schema
 
 TURNS, REPAIRS, RETURNS = 10, 2, 2          # model calls per question, repairs of a failing query, answers sent back
 LONGEST = 9000                              # letters of one tool result that the model gets to see
+FOUND_BY_CHECKS = ("数据缺失", "数据重复", "关联失败", "产出延迟")      # causes that the quality checks can confirm
 TODAY = "2018-08-22"
 
 BASE = f"""你是一家电商公司的数据助手，回答同事关于经营数据的问题。今天是 {TODAY}。
@@ -74,6 +75,11 @@ def as_number(value):
         return float(text.rstrip("%"))/(100 if share else 1)
     except ValueError:
         return None
+
+
+def yes_or_no(question):
+    """Whether a question wants a yes or a no."""
+    return bool(re.search(r"有没有|是不是|是否|对不对|能不能|可不可以|吗\s*(?:[？?。，,]|$)", question))
 
 
 def near(a, b):
@@ -144,7 +150,7 @@ class Agent:
             if call["function"]["name"] != "final_answer":
                 messages.append(dict(role="tool", tool_call_id=call["id"], content='{"note": "已经提交答案，这一步没有执行"}'))
                 continue
-            answer, wrong = self.look(call["function"]["arguments"], state["events"])
+            answer, wrong = self.look(call["function"]["arguments"], state["events"], state["messages"][1]["content"])
             back = wrong and state["returned"] < RETURNS
             messages.append(dict(role="tool", tool_call_id=call["id"], content=json.dumps(
                 dict(returned=wrong, note="改好后重新提交") if back else dict(ok=True), ensure_ascii=False)))
@@ -153,7 +159,7 @@ class Agent:
             break
         return dict(messages=messages, events=[dict(kind="check", problems=wrong, passed=not wrong)], answer=answer, returned=int(bool(wrong)))
 
-    def look(self, arguments, events):
+    def look(self, arguments, events, question=""):
         """The answer in full, and what speaks against it."""
         try:
             given = json.loads(arguments)
@@ -179,6 +185,13 @@ class Agent:
             wrong.append(f"causes 只能从给定的原因里选，没有 {'、'.join(map(str, odd))}")
         if missing := [t for t in answer["tables"] if t not in self.tools.queries.columns and t != "ops_task_run"]:
             wrong.append(f"没有这些表：{'、'.join(map(str, missing))}")
+        if "check_quality" in self.way.tools and not any(e.startswith("event.") for e in answer["evidence"]):
+            reported = {p["rule"] for v in done if v["name"] == "check_quality" for k in ("problems", "on_other_days")
+                        for p in v["result"].get(k) or [] if isinstance(p, dict)}
+            if guessed := [c for c in answer["causes"] if c in FOUND_BY_CHECKS and c not in reported]:
+                wrong.append(f"check_quality 没有报出{'、'.join(guessed)}。换个范围再查一次，确实没有就删掉")
+        if answer["status"] == "answered" and yes_or_no(question) and answer["value"].strip("“”。") not in ("是", "否") and not re.search(r"\d", answer["value"]):
+            wrong.append("问题问的是“是不是”“有没有”，value 填“是”或“否”，原因和数字写在 causes 和 answer 里")
         value = as_number(answer["value"])
         if answer["status"] == "answered" and value is not None:
             found = [x for v in done if v["name"] == "run_sql" for x in numbers(v["result"].get("rows", []))]+[x for e in entries for x in written(e["text"])]
