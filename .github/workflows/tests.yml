@@ -1,0 +1,37 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt -c constraints.txt
+      - name: download the data and build the warehouse
+        run: python -m shop.build
+      - name: the data and the documents raise no alarm
+        run: python -m shop.quality && python -m shop.docs
+      - run: python -m pytest -q tests
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t shop-data-agent .
+      - name: the page answers, without a key
+        run: |
+          docker run -d --name shop -p 8000:8000 shop-data-agent
+          for i in $(seq 60); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf localhost:8000/health | grep '"ok":true'
+          curl -sf localhost:8000/ | grep 电商经营数据助手
+          curl -sN -X POST localhost:8000/ask -H 'Content-Type: application/json' -d '{"question": "2018 年 5 月的收入是多少？"}' | grep 密钥
+      - if: failure()
+        run: docker logs shop
