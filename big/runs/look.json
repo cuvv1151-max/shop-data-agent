@@ -1,0 +1,21 @@
+{
+ "tables": {
+  "behavior": {
+   "name": "behavior_log",
+   "error": "NoSuchObject: NoSuchObject: RequestId: 6B32A66BE6C6D301002DA1B8 Tag: ODPS Endpoint: https://service.cn-beijing.maxcompute.aliyun.com/api\nODPS-0420111: Project not found - '***'."
+  },
+  "impressions": {
+   "name": "adv_raw_sample",
+   "error": "NoSuchObject: NoSuchObject: RequestId: 6B32A672D5511701002AEFE9 Tag: ODPS Endpoint: https://service.cn-beijing.maxcompute.aliyun.com/api\nODPS-0420111: Project not found - '***'."
+  },
+  "ads": {
+   "name": "adv_ad_feature",
+   "error": "NoSuchObject: NoSuchObject: RequestId: 6B32A679E6C6D301002DEA85 Tag: ODPS Endpoint: https://service.cn-beijing.maxcompute.aliyun.com/api\nODPS-0420111: Project not found - '***'."
+  },
+  "users": {
+   "name": "user_profile",
+   "error": "NoSuchObject: NoSuchObject: RequestId: 6B32A681FAE46C010026091C Tag: ODPS Endpoint: https://service.cn-beijing.maxcompute.aliyun.com/api\nODPS-0420111: Project not found - '***'."
+  }
+ },
+ "queries": {}
+}
