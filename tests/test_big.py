@@ -1,0 +1,213 @@
+"""The work on MaxCompute, rehearsed on this computer with a small made-up copy of the tables."""
+import datetime as dt
+import json
+
+import pytest
+
+from big import build as b
+from big import check, compare, key, look, sample
+from big.cloud import Cloud, OverLimit, complexity, stages
+from odps_fake import SUMMARY, Odps
+
+QUIET = lambda *a, **k: None
+
+
+@pytest.fixture(scope="module")
+def odps():
+    return Odps()
+
+
+@pytest.fixture(scope="module")
+def cloud(odps, tmp_path_factory):
+    return Cloud(odps, tmp_path_factory.mktemp("cloud")/"scanned.json", limit=1e9)
+
+
+@pytest.fixture(scope="module")
+def job(cloud):
+    return b.Job(look.views({t: look.described(cloud, t) for t in look.TABLES})[0])
+
+
+@pytest.fixture(scope="module")
+def built(cloud, job):
+    """The whole pipeline on the made-up tables."""
+    b.create(cloud)
+    b.build(cloud, job, say=QUIET)
+    return cloud
+
+
+def test_the_first_look(odps, tmp_path):
+    cloud = Cloud(odps, tmp_path/"scanned.json")
+    assert look.look(cloud, tmp_path/"look.json", lambda *a, **k: None) == 0
+    out = json.loads((tmp_path/"look.json").read_text(encoding="utf-8"))
+    assert [c["name"] for c in out["tables"]["behavior"]["columns"]] == ["nick", "time_stamp", "btag", "cate", "brand"]
+    value = lambda name, column: dict(zip(out["queries"][name]["columns"], out["queries"][name]["rows"][0]))[column]
+    source = odps.con.execute("select count(*), count(distinct nick), sum(case when brand is null then 1 else 0 end) from bigdata_public_dataset.commerce.behavior_log").fetchone()
+    assert (value("行为：总数和空值", "n"), value("行为：不同的用户、类目、品牌", "users"), value("行为：总数和空值", "no_brand")) == source
+    days = {r[0] for r in out["queries"]["行为：每天每种"]["rows"]}
+    assert len(days) == 22 and sum(r[2] for r in out["queries"]["行为：每天每种"]["rows"]) == source[0]
+    assert value("行为：完全相同的行", "extra_rows") >= 200 and value("广告信息：对得上多少展示", "without") > 0
+    assert out["billed"] == cloud.billed == len(out["queries"])
+    asked = len(odps.asked)
+    look.look(cloud, tmp_path/"look.json", lambda *a, **k: None)
+    assert len(odps.asked) == asked                                 # what is there is not asked for again
+
+
+def test_a_query_that_fails_is_written_down_and_the_rest_goes_on(odps, tmp_path, monkeypatch):
+    cloud, real = Cloud(odps, tmp_path/"scanned.json"), odps.execute_sql
+
+    def sometimes(sql, hints=None):
+        if "percentile_approx" in sql:
+            raise RuntimeError("ODPS-0130161: account LTAI0123456789 has no such function")
+        return real(sql, hints)
+    monkeypatch.setattr(odps, "execute_sql", sometimes)
+    cloud.secret, cloud.project = "LTAI0123456789", "my_logs"
+    assert cloud.explain(RuntimeError("no privilege on projects/my_logs, principal: RAM$someone@example.com:shopdata, ALIYUN$13800000000, uid 1234567890123456")) == (
+        "RuntimeError: no privilege on projects/***, principal: ***, ***, uid ***")
+    assert look.look(cloud, tmp_path/"look.json", lambda *a, **k: None) == 2
+    out = json.loads((tmp_path/"look.json").read_text(encoding="utf-8"))["queries"]
+    assert "***" in out["广告信息：价格"]["error"] and "LTAI" not in json.dumps(out) and "rows" in out["行为：最热的类目"]
+
+
+def test_the_limit(odps, tmp_path):
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=2.5)
+    cloud.run("a", "select 1 as x")
+    cloud.run("b", "select 1 as x")
+    with pytest.raises(OverLimit):
+        cloud.run("c", "select 1 as x")
+    assert cloud.run("d", "-- 说明\ncreate table free_of_charge (x bigint)")["billed"] == 0 and cloud.billed == 2
+
+
+def test_the_access_is_looked_at_before_it_is_saved():
+    good = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log", "cn-beijing")
+    assert key.problem(*good) is None
+    for place, bad in enumerate(("AKID123456789", "short", "Taobao-Log", "北京")):
+        assert key.problem(*good[:place], bad, *good[place+1:])
+
+
+def test_every_raw_row_has_a_place(built, job, odps):
+    rows = b.landed(built, job)
+    log = rows["ods_tb_behavior"]
+    assert log["raw"] == log["landed"] == odps.con.execute("select count(*) from bigdata_public_dataset.commerce.behavior_log").fetchone()[0]
+    assert log["other"] == 0 and len(log["days"]) == 22 and rows["ods_tb_impression"]["raw"] == rows["ods_tb_impression"]["landed"] == 6000
+
+
+def test_rows_from_other_days_are_kept_apart(tmp_path):
+    odps = Odps()
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    odps.con.execute("insert into bigdata_public_dataset.commerce.behavior_log values (1, 1492790399, 'pv', 5, null), (1, 1494691200, 'buy', 5, null), (1, 0, 'pv', 5, null)")
+    job = b.Job(look.views({t: look.described(cloud, t) for t in look.TABLES})[0])
+    b.create(cloud)
+    b.build(cloud, job, say=QUIET)
+    rows = b.landed(cloud, job)["ods_tb_behavior"]
+    assert rows["other"] == 3 and rows["raw"] == rows["landed"]
+    assert {r["dt"] for r in b.fetch(cloud, "ads_tb_traffic_daily")} == {str(b.FIRST+dt.timedelta(i)) for i in range(22)}
+
+
+def test_the_reports_agree_with_those_straight_from_the_log(built, job, odps):
+    b.create(built, tables=b.REPORTS, name=b.old)
+    b.build(built, job, b.REPORTS, "sql_before", say=QUIET)
+    for table in b.REPORTS:
+        d = b.differences(built, table, b.old(table), table)
+        assert d["rows"] > 20 and d["different"] == 0, table
+        odps.con.execute(f"create or replace table in_one as {odps.translated(b.straight(job, table))}")
+        assert b.differences(built, table, "in_one", table)["different"] == 0, table
+    odps.con.execute("update old_tb_funnel set bought = bought + 1 where dt = '2017-04-25' and category = '全部'")
+    assert b.differences(built, "ads_tb_funnel", "old_tb_funnel", "ads_tb_funnel")["different"] == 2          # the changed row and its partner
+
+
+def test_a_new_day_gives_the_same_as_all_days(built, job):
+    b.create(built, "_day")
+    before = b.Job(job.sources, last=b.LAST-dt.timedelta(1), suffix="_day")
+    b.build(built, before, b.WORK, say=QUIET)
+    assert max(r["dt"] for r in b.fetch(built, "ads_tb_retention_day")) == "2017-05-12"
+    b.build(built, b.Job(job.sources, first=b.LAST, suffix="_day"), b.WORK, say=QUIET)
+    for table in b.REPORTS:
+        assert b.differences(built, table, f"{table}_day", table)["different"] == 0, table
+
+
+def test_a_new_day_reads_only_what_it_needs(job):
+    """The funnel of a new day needs all views of one day and, of the days after it, only the pairs that did more than look."""
+    sql = b.Job(job.sources, first=b.LAST).fill(b.text_of("ads_tb_funnel"))
+    assert "where dt between '2017-05-06' and '2017-05-13' and (dt <= '2017-05-06' or act = '1')" in sql
+    assert "dt between '2017-05-13' and '2017-05-13'" in b.Job(job.sources, first=b.LAST).fill(b.text_of("dws_tb_user_cate_day"))
+
+
+def test_the_reports_mean_what_they_say(built, odps):
+    """A few numbers counted by hand from the raw rows."""
+    one = lambda sql: odps.con.execute(sql).fetchone()
+    raw = "(select nick, btag, cate, (time_stamp + 28800) // 86400 as d from bigdata_public_dataset.commerce.behavior_log)"
+    day = (dt.date(2017, 5, 1)-dt.date(1970, 1, 1)).days
+    assert one("select active_users, pv, buy_users from ads_tb_traffic_daily where dt = '2017-05-01' and category = '全部'") == one(
+        f"select count(distinct nick), sum(btag = 'pv'), count(distinct case when btag = 'buy' then nick end) from {raw} where d = {day}")
+    assert one("select back_3 from ads_tb_retention where dt = '2017-05-01'")[0] == one(
+        f"select count(*) from (select nick from {raw} where d = {day} intersect select nick from {raw} where d = {day+3})")[0]
+    viewed, bought = one("select viewed, bought from ads_tb_funnel where dt = '2017-05-01' and category = '全部'")
+    assert viewed == one(f"select count(*) from (select distinct nick, cate from {raw} where d = {day} and btag = 'pv')")[0]
+    assert bought == one(f"select count(*) from (select nick, cate from {raw} where d = {day} and btag = 'pv' intersect "
+                         f"select nick, cate from {raw} where d between {day} and {day+7} and btag = 'buy')")[0]
+    assert one("select max(dt) from ads_tb_funnel")[0] == "2017-05-06"          # later days have not seen their seven days yet
+    assert one("select back_1, back_3, back_7 from ads_tb_retention where dt = '2017-05-11'")[1:] == (None, None)
+
+
+def test_the_sample_is_counted_again_by_another_program(odps, job, tmp_path, monkeypatch):
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
+    out = sample.sample(cloud, job.sources, tmp_path/"sample.json", tmp_path/"rows", QUIET)
+    assert out["raw"]["behavior"] > 5000 and {t: r["different"] for t, r in out["reports"].items()} == dict.fromkeys(b.REPORTS, 0)
+    assert all(r["rows"] >= 20 for r in out["reports"].values()) and (tmp_path/"rows"/"behavior.parquet").exists()
+    odps.con.execute("update ads_tb_funnel_s set wanted = wanted + 1 where dt = '2017-04-30' and category = '全部'")
+    parts = {t: __import__("pyarrow.parquet").parquet.read_table(tmp_path/"rows"/f"{t}.parquet") for t in sample.RAW}
+    wrong = sample.unlike("ads_tb_funnel", sample.local.reports(**parts)["ads_tb_funnel"], sample.keyed("ads_tb_funnel", cloud.table("ads_tb_funnel_s").to_pylist()))
+    assert [w["key"] for w in wrong] == [("2017-04-30", "全部")]
+
+
+def test_the_comparisons(job, tmp_path):
+    odps = Odps()
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    out = compare.compare(cloud, job, tmp_path/"compare.json", QUIET)
+    steps = {(r["comparison"], r["way"]) for r in out["runs"]}
+    assert len(steps) == 9 and len(out["runs"]) == compare.ROUNDS*(1+1+5+10+1+1+1+8+8)
+    assert all(d["different"] == 0 and d["rows"] for d in out["same"].values()) and len(out["same"]) == 13
+    switch = [hints for sql, hints in odps.asked if "cmp_skew_switch" in sql and "insert" in sql]
+    assert len(switch) == 3 and all(h["odps.sql.groupby.skewindata"] == "true" for h in switch)
+    firsts = [next(r["way"] for r in out["runs"] if r["comparison"] == "skew" and r["round"] == i) for i in range(3)]
+    assert len(set(firsts)) == 3                                    # every way is once the first of its round
+    lost = json.loads((tmp_path/"compare.json").read_text(encoding="utf-8"))
+    lost["runs"] = lost["runs"][:50]
+    (tmp_path/"compare.json").write_text(json.dumps(lost), encoding="utf-8")
+    again = compare.compare(cloud, job, tmp_path/"compare.json", QUIET)     # after a break only the missing runs are made
+    assert [(r["comparison"], r["way"], r["round"], r["name"]) for r in again["runs"]] == [(r["comparison"], r["way"], r["round"], r["name"]) for r in out["runs"]]
+
+
+def test_the_free_check_of_all_queries(cloud, job, tmp_path, monkeypatch):
+    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (41, 0)
+    real = cloud.price
+
+    def refuses(sql, **hints):
+        if "grouping sets" in sql:
+            raise RuntimeError("ODPS-0130161: parse exception")
+        return real(sql, **hints)
+    monkeypatch.setattr(cloud, "price", refuses)
+    n, failed = check.check(cloud, job, tmp_path/"check.json", QUIET)
+    out = json.loads((tmp_path/"check.json").read_text(encoding="utf-8"))
+    assert failed == sum("error" in v for v in out.values()) > 5 and all("grouping sets" in v["sql"] for v in out.values() if "error" in v)
+
+
+def test_a_query_without_a_price_is_counted_afterwards(odps, tmp_path, monkeypatch):
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=10)
+    monkeypatch.setattr(cloud, "price", lambda sql, **hints: 1/0)
+    r = cloud.run("a", "select count(distinct x) as n from (select 1 as x) as t group by x")
+    assert (r["priced"], r["gb"], r["billed"], cloud.billed) == (False, 1., 1., 1.)
+
+
+def test_complexity_as_in_the_price_list():
+    assert complexity("select a, count(*) from t group by a") == 1
+    assert complexity("insert overwrite table x select a from t join u on t.a = u.a group by a") == 1
+    assert complexity("insert overwrite table x select distinct a from t join u on t.a = u.a group by a -- join join join") == 1.5
+    assert complexity("select 1 "+"join "*20) == 4
+
+
+def test_the_stages_of_a_job():
+    s = stages(SUMMARY)
+    assert s["M1"]["machines"] == 4 and s["R2_1"] == dict(machines=5, seconds=1., slowest=1., average=.2, most_rows=12000, average_rows=4000)
+    assert stages(None) == {} == stages("nothing of the kind")
