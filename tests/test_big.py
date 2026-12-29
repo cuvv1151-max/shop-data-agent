@@ -287,7 +287,7 @@ def test_the_second_business_uses_the_same_program(built, odps, tmp_path):
         con.execute("insert into ads_tb_segment select * from ads_tb_segment limit 1")
     con = faults.connect(db=tmp_path/"taobao.duckdb")
     found = Tools(con, None, {}, business.queries(), checks=checks).check_quality(day="2017-05")["problems"]
-    assert {(p["rule"], p["table"]) for p in found} == {("数据缺失", "ads_tb_retention"), ("数据重复", "ads_tb_segment")}
+    assert {(p["rule"], p.get("table")) for p in found} == {("数据缺失", "ads_tb_retention"), ("数据重复", "ads_tb_segment"), ("数据缺失", None)}    # None: May 14 to 31
     con.close()
 
 

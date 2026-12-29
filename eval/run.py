@@ -142,11 +142,12 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--only", nargs="+", help="some questions by their ids, on the dev set")
     parser.add_argument("--think", action="store_true", help="let the model think before it speaks, on the dev set")
+    parser.add_argument("--least", type=float, default=0, help="end with an error if fewer than this many percent of the last arm's answers are right, on the dev set")
     given = parser.parse_args()
     kind, test = SETS[given.set], given.set.endswith("test")
     if bad := lock.changed(kind.questions)+(lock.changed(kind.program) if test else []):
         raise SystemExit(f"锁定以后改过，不能运行：{'、'.join(bad)}")
-    if test and (given.only or given.repeats or given.folder or given.think or given.arms):
+    if test and (given.only or given.repeats or given.folder or given.think or given.arms or given.least):
         raise SystemExit(f"正式测试没有选项：{len(kind.arms)} 组、全部正式题、每题三遍，写进 runs/{given.set}")
     arms = given.arms or list(kind.arms)
     from shop.model import Bailian
@@ -154,11 +155,13 @@ def main():
     folder, repeats = Path(given.folder or f"runs/{given.set}"), 3 if test else given.repeats or 1
     asked = [q for q in questions(given.set) if not given.only or q["id"] in given.only]
     lost = run(asked, folder, arms, repeats, model, given.workers, marks=not test, business=kind.business)
-    text, _ = table(folder, {q["id"]: q for q in questions(given.set)})
+    text, shares = table(folder, {q["id"]: q for q in questions(given.set)})
     (folder/"about.json").write_text(json.dumps(about(model, arms, repeats, kind), ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
     print(f"\n{text}\n\n到现在一共花了 {model.purse.spent:.2f} 元（按标价算）")
     if lost:
         raise SystemExit(f"有 {len(lost)} 次没跑成（{'、'.join(sorted(set(lost)))}）。再粘贴一次同样的命令，会接着跑。")
+    if 100*shares[arms[-1]]["right"] < given.least:
+        raise SystemExit(f"答对不到 {given.least:.0f}%，先不往下跑")
 
 
 if __name__ == "__main__":

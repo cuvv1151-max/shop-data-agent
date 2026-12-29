@@ -95,3 +95,19 @@ def test_a_service_that_is_down_leaves_no_answer(tmp_path):
 
 def test_the_questions_and_the_criteria_are_as_locked():
     assert lock.changed("questions") == []
+
+
+def test_a_poor_practice_run_stops_what_comes_after_it(tmp_path, monkeypatch):
+    import types
+    clerk = Clerk([ASKED[i] for i in ("d11", "d14")])
+    clerk.purse = types.SimpleNamespace(spent=0.)
+    monkeypatch.setattr("shop.model.Bailian", lambda **how: clerk)
+    monkeypatch.setattr("sys.argv", ["run", "dev", str(tmp_path), "--arms", "final", "--only", "d11", "d14", "--least", "90"])
+    run.main()
+    log = tmp_path/"final.jsonl"
+    log.write_text(log.read_text(encoding="utf-8").replace('"status": "answered"', '"status": "failed"'), encoding="utf-8")
+    with pytest.raises(SystemExit, match="不到 90%"):
+        run.main()
+    monkeypatch.setattr("sys.argv", ["run", "test", "--least", "90"])
+    with pytest.raises(SystemExit):
+        run.main()

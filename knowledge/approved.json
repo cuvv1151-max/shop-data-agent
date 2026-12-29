@@ -1069,7 +1069,7 @@
   }
  },
  "runbook.join_failed": {
-  "text": "9e9518a67889",
+  "text": "d586e1757bc9",
   "sql": {
    "dwd_order.zip": "07d7da6c719a",
    "dim_zip.zip": "2435b3933cb2",
