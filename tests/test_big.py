@@ -3,10 +3,11 @@ import datetime as dt
 import json
 import types
 
+import duckdb
 import pytest
 
 from big import build as b
-from big import business, check, checks, compare, first, key, look, sample
+from big import business, check, checks, compare, first, key, look, reports, sample
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
 
@@ -221,7 +222,7 @@ def test_the_comparisons(job, tmp_path):
 
 
 def test_the_free_check_of_all_queries(cloud, job, tmp_path, monkeypatch):
-    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (41, 0)
+    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (46, 0)
     real = cloud.price
 
     def refuses(sql, **hints):
@@ -264,17 +265,30 @@ def test_the_lineage_of_the_pipeline():
     assert set(q.impact("user_profile")) == {"ads_tb_segment"} and set(q.impact("adv_ad_feature", "cate_id")) == {"dwd_tb_impression", "ads_tb_ad_daily"}
 
 
-def test_the_second_business_uses_the_same_program(built, odps, tmp_path):
-    """The reports in a file of their own, and the agent's tools on it."""
-    import duckdb
+def test_the_reports_come_down(built, odps, tmp_path, monkeypatch):
+    """The totals and the busiest categories, row by row what the cloud has."""
+    monkeypatch.setattr(reports, "TOP", 7)
+    reports.fetch(built, tmp_path/"files", QUIET)
+    with duckdb.connect(str(reports.load(tmp_path/"files", tmp_path/"taobao.duckdb")), read_only=True) as con:
+        for table in b.REPORTS:
+            columns = ", ".join([*b.PARTS[table], *b.COLUMNS[table]])
+            here = {tuple(str(x) for x in r) for r in con.execute(f"select {columns} from {table}").fetchall()}
+            there = {tuple(str(x) for x in r) for r in odps.con.execute(f"select {columns} from {table}").fetchall()}
+            assert here and here <= there and (len(here) < len(there)) == (table in reports.BUSY), table
+        top = [c for c, in odps.con.execute("""select category from ads_tb_traffic_daily where category <> '全部' group by 1 order by sum(pv) desc, 1 limit 7""").fetchall()]
+        for table in ("ads_tb_traffic_daily", "ads_tb_funnel"):
+            assert {c for c, in con.execute(f"select distinct category from {table}").fetchall()} == {"全部", *top}
+        assert con.execute("select count(*) from ads_tb_retention where back_7 is null").fetchone() == (7,)
+        assert con.execute("select max(dt) from ads_tb_traffic_daily").fetchone() == (dt.date(2017, 5, 13),)
 
+
+def test_the_second_business_uses_the_same_program(built, tmp_path):
+    """The reports in a file of their own, and the agent's tools on it."""
     from shop import faults
     from shop.agent import SCHEMA_ONLY, Agent
     from shop.tools import Tools
-    with duckdb.connect(str(tmp_path/"taobao.duckdb")) as con:
-        for table in b.REPORTS:
-            rows = odps.con.execute(f"select * from {table}").to_arrow_table()
-            con.execute(f"create table {table} as select * from rows")
+    reports.fetch(built, tmp_path/"files", QUIET)
+    reports.load(tmp_path/"files", tmp_path/"taobao.duckdb")
     con = faults.connect(db=tmp_path/"taobao.duckdb")
     tools = Tools(con, None, {}, business.queries(), checks=checks)
     assert tools.check_quality()["problems"] == "没有发现问题" and "error" in tools.check_quality("dws_order")
@@ -296,7 +310,7 @@ def test_the_first_evening(tmp_path, monkeypatch):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
     out = first.first(cloud, tmp_path/"runs", tmp_path/"rows", QUIET)
-    assert out["errors"] == {} and out["check"] == (41, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 5
+    assert out["errors"] == {} and out["check"] == (46, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 5
     assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
     assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
 

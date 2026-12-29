@@ -5,7 +5,7 @@ tables, so this is free.
 """
 import json
 
-from . import HOME, compare
+from . import HOME, compare, reports
 from .build import REPORTS, Job, sources, straight
 from .cloud import Cloud, complexity
 
@@ -13,7 +13,7 @@ from .cloud import Cloud, complexity
 def check(cloud, job, path, say=print):
     compare.tables(cloud)
     todo = {f"{comparison}/{way}/{name}": (sql, hints) for comparison, its in compare.ways(job).items() for way, steps in its.items() for name, sql, hints in steps}
-    todo |= {f"straight/{t}": (straight(job, t), {}) for t in REPORTS}
+    todo |= {f"straight/{t}": (straight(job, t), {}) for t in REPORTS} | {f"fetch/{t}": (reports.statement(t), {}) for t in REPORTS}
     out, failed = {}, 0
     for name, (sql, hints) in todo.items():
         try:
