@@ -235,7 +235,7 @@ async function ask(question) {
         if (event.kind === "model") { spent.yuan += event.yuan; waiting.textContent = event.calls.map(c => c.name === "final_answer" ? "核对答案" : TOOLS[c.name] || c.name).join("、") || "在想下一步" }
         if (event.kind === "tool") { put(step(event)); waiting.textContent = "在看结果"; if (event.result.chart) left.append(chart(event.result.chart, left.clientWidth)) }
         if (event.kind === "check") { const li = make("li"); li.append(make("h3", event.passed ? "核对答案，通过" : "核对答案，有问题")); event.problems.forEach(p => li.append(make("p", p, "bad"))); put(li) }
-        if (event.kind === "answer") { waiting.remove(); spent.seconds = (performance.now() - start) / 1000; const all = result(event, spent); left.children[0].after(...all.slice(0, -1)); left.append(all.at(-1)) }
+        if (event.kind === "answer") { waiting.remove(); spent.seconds = event.seconds ?? (performance.now() - start) / 1000; const all = result(event, spent); left.children[0].after(...all.slice(0, -1)); left.append(all.at(-1)) }
         if (event.kind === "error") stop(event.text);
       }
     }

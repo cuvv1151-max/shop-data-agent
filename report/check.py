@@ -76,10 +76,20 @@ def locks():
     return bad
 
 
+def why_different(sql, again, before):
+    """Why a query may give something else the second time without anything being wrong, or None. DuckDB works in parallel: without a complete order the
+    first rows are any rows, and a sum of fractions can end in another last digit."""
+    near = lambda x, y: x == y or isinstance(x, float) and isinstance(y, float) and abs(x-y) <= max(2e-4, 1e-6*abs(y))
+    a, b = sorted(again.elements(), key=str), sorted(before.elements(), key=str)
+    if len(a) == len(b) and all(len(p) == len(q) and all(map(near, p, q)) for p, q in zip(a, b)):
+        return "四舍五入的最后一位"
+    return "只取前几行，又没有排出唯一的次序" if re.search(r"\blimit\s+\d+", sql, re.I) else None
+
+
 def replay(rows, asked):
-    """Runs the queries of the logs again on the warehouse and counts those that give the same rows. Questions with a fault are left
-    out, since their queries saw another version of the data."""
-    same = other = 0
+    """Runs the queries of the logs again on the warehouse and counts those that give the same rows, and the others by their reason. Questions with a
+    fault are left out, since their queries saw another version of the data."""
+    count = collections.Counter()
     plain = lambda x: None if x is None else round(float(x), 4) if isinstance(x, (int, float)) and not isinstance(x, bool) or type(x).__name__ == "Decimal" else x if isinstance(x, bool) else str(x)
     with duckdb.connect(":memory:") as con:
         con.execute(f"attach '{(ROOT/'data'/'shop.duckdb').as_posix()}' as shop (read_only); set search_path = 'shop.main'")
@@ -90,13 +100,10 @@ def replay(rows, asked):
                 if e["kind"] != "tool" or e["name"] != "run_sql" or asked[r["id"]]["fault"] or "rows" not in result or "note" in result or e["arguments"] in seen:
                     continue
                 seen.add(e["arguments"])
-                again = con.execute(json.loads(e["arguments"])["sql"]).fetchall()
-                key = lambda rows: collections.Counter(tuple(plain(x) for x in row) for row in rows)
-                if key(again) == key(result["rows"]):
-                    same += 1
-                else:
-                    other += 1
-    return same, other
+                sql = json.loads(e["arguments"])["sql"]
+                again, before = (collections.Counter(tuple(plain(x) for x in row) for row in rows) for rows in (con.execute(sql).fetchall(), result["rows"]))
+                count["一样" if again == before else why_different(sql, again, before) or "说不清"] += 1
+    return count
 
 
 def main(folder=ROOT/"runs"/"test", results=ROOT/"results"/"test.json"):
@@ -137,9 +144,9 @@ def main(folder=ROOT/"runs"/"test", results=ROOT/"results"/"test.json"):
             same(f"{name} 区间{side}（另抽一次）", x, y, .01)
     if bad := locks():
         problems.append(f"锁定后改过：{'、'.join(bad)}")
-    again, other = replay([r for rows in logs.values() for r in rows], asked)
-    print(f"日志里的查询重跑：{again} 条结果相同，{other} 条不同")
-    if other > .02*(again+other):
+    again = replay([r for rows in logs.values() for r in rows], asked)
+    print(f"日志里的 {sum(again.values()):,} 条查询重跑："+"，".join(f"{k} {n:,}" for k, n in again.most_common()))
+    if again["说不清"]:
         problems.append("重跑的查询和日志不符")
     final = right["final"]
     share = np.mean([x for xs in final.values() for x in xs])
