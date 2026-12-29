@@ -34,7 +34,8 @@ def first(cloud, folder, rows=DATA/"sample", say=print):
     step("摸底", lambda: look.look(cloud, folder/"look.json", say))
     seen = json.loads((folder/"look.json").read_text(encoding="utf-8")) if (folder/"look.json").exists() else dict(tables={})
     if len(seen["tables"]) < 4 or any("error" in t for t in seen["tables"].values()) or seen.get("missing"):
-        say("四张公开表没有都读到，后面的先不跑")
+        out["errors"]["公开表"] = "四张公开表没有都读到，后面的没有跑"
+        say(out["errors"]["公开表"])
         save()
         return out
     job = Job(look.views(seen["tables"])[0])

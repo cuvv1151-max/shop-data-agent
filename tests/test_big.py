@@ -1,6 +1,7 @@
 """The work on MaxCompute, rehearsed on this computer with a small made-up copy of the tables."""
 import datetime as dt
 import json
+import types
 
 import pytest
 
@@ -78,10 +79,50 @@ def test_the_limit(odps, tmp_path):
 
 
 def test_the_access_is_looked_at_before_it_is_saved():
-    good = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log", "cn-beijing")
+    good = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log")
     assert key.problem(*good) is None
-    for place, bad in enumerate(("AKID123456789", "short", "Taobao-Log", "北京")):
+    for place, bad in enumerate(("AKID123456789", "short", "Taobao-Log")):
         assert key.problem(*good[:place], bad, *good[place+1:])
+
+
+class Regions:
+    """Accounts in seven regions: a project in Shanghai, a wrong key, a member that was not added yet, no network."""
+
+    def __init__(self, home="cn-shanghai", error=None):
+        self.home, self.error, self.asked = home, error, []
+
+    def __call__(self, id, secret, project, region):
+        self.asked.append(region)
+
+        def exists(name):
+            if self.error and (region == self.home or self.home is None):
+                raise RuntimeError(self.error)
+            return region == self.home and name == "taobao_log"
+        return types.SimpleNamespace(exist_project=exists, list_projects=lambda max_items: [types.SimpleNamespace(name="taobao_log")] if region == self.home else [])
+
+
+def test_the_region_of_the_project_is_found():
+    who = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ")
+    assert key.locate(*who, "taobao_log", Regions()) == ("cn-shanghai", "")
+    region, wrong = key.locate(*who, "taobao_logs", Regions())
+    assert region == "" and "taobao_logs" in wrong and "能看到的项目：taobao_log" in wrong
+    assert "成员" in key.locate(*who, "taobao_log", Regions(error="ODPS-0420095: Access Denied - Authorization Failed [4002]"))[1]
+    assert "AccessKey" in key.locate(*who, "taobao_log", Regions(None, "ODPS-0410051: Invalid credentials - accessKeyId not found"))[1]
+    assert "网络" in key.locate(*who, "taobao_log", Regions(None, "ConnectTimeout"))[1]
+
+
+def test_a_wrong_region_in_the_file_is_put_right(tmp_path, monkeypatch, capsys):
+    saved = dict(id="LTAI5tAbCdEfGh123456", secret="abcdefghij0123456789ABCDEFGHIJ", project="taobao_log", region="cn-beijing")
+    monkeypatch.setattr(key.key, "FILE", tmp_path/"keys.json")
+    monkeypatch.setattr("sys.argv", ["key"])
+    key.key.save(key="sk-other", maxcompute=saved)
+    key.main(Regions())
+    assert key.read() == dict(saved, region="cn-shanghai") and "上海" in capsys.readouterr().out
+    monkeypatch.setattr(key.key, "ask", lambda title, labels, problem: (saved["id"], saved["secret"], "taobao_log") if "没有叫" in problem(saved["id"], saved["secret"], "x_y_z") and
+                        problem(saved["id"], saved["secret"], "taobao_log") == "" else None)
+    key.key.save(maxcompute=dict(saved, project="wrong_name"))
+    key.main(Regions())
+    assert key.read()["project"] == "taobao_log" and json.loads((tmp_path/"keys.json").read_text())["key"] == "sk-other"
 
 
 def test_every_raw_row_has_a_place(built, job, odps):

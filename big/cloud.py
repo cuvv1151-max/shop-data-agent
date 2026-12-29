@@ -63,12 +63,11 @@ class Cloud:
     def __init__(self, odps=None, ledger=DATA/"scanned.json", limit=LIMIT):
         self.secret = self.project = ""
         if odps is None:
-            from odps import ODPS
             given = key.read()
             if not given:
                 raise SystemExit("还没有 MaxCompute 的密钥，先运行：python -m big.key")
             self.secret, self.project = given["id"], given["project"]
-            odps = ODPS(given["id"], given["secret"], given["project"], endpoint=f"https://service.{given['region']}.maxcompute.aliyun.com/api")
+            odps = key.connect(**given)
         self.odps, self.ledger, self.limit = odps, ledger, limit
 
     @property
