@@ -5,7 +5,7 @@ import json
 import pytest
 
 from big import build as b
-from big import business, check, checks, compare, key, look, sample
+from big import business, check, checks, compare, first, key, look, sample
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
 
@@ -157,7 +157,7 @@ def test_the_sample_is_counted_again_by_another_program(odps, job, tmp_path, mon
     assert all(r["rows"] >= 20 for r in out["reports"].values()) and (tmp_path/"rows"/"behavior.parquet").exists()
     odps.con.execute("update ads_tb_funnel_s set wanted = wanted + 1 where dt = '2017-04-30' and category = '全部'")
     parts = {t: __import__("pyarrow.parquet").parquet.read_table(tmp_path/"rows"/f"{t}.parquet") for t in sample.RAW}
-    wrong = sample.unlike("ads_tb_funnel", sample.local.reports(**parts)["ads_tb_funnel"], sample.keyed("ads_tb_funnel", cloud.table("ads_tb_funnel_s").to_pylist()))
+    wrong = sample.unlike("ads_tb_funnel", sample.local.reports(**parts)["ads_tb_funnel"], sample.keyed("ads_tb_funnel", b.fetch(cloud, "ads_tb_funnel_s")))
     assert [w["key"] for w in wrong] == [("2017-04-30", "全部")]
 
 
@@ -248,3 +248,30 @@ def test_the_second_business_uses_the_same_program(built, odps, tmp_path):
     found = Tools(con, None, {}, business.queries(), checks=checks).check_quality(day="2017-05")["problems"]
     assert {(p["rule"], p["table"]) for p in found} == {("数据缺失", "ads_tb_retention"), ("数据重复", "ads_tb_segment")}
     con.close()
+
+
+def test_the_first_evening(tmp_path, monkeypatch):
+    odps = Odps()
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
+    out = first.first(cloud, tmp_path/"runs", tmp_path/"rows", QUIET)
+    assert out["errors"] == {} and out["check"] == (41, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 5
+    assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
+    assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
+
+    real = odps.execute_sql
+
+    def sometimes(sql, hints=None):
+        if "ads_tb_funnel" in sql and "insert" in sql:
+            raise RuntimeError("ODPS-0130161: parse exception near grouping")
+        return real(sql, hints)
+    monkeypatch.setattr(odps, "execute_sql", sometimes)
+    out = first.first(cloud, tmp_path/"again", tmp_path/"rows", QUIET)
+    assert set(out["errors"]) == {"ads_tb_funnel", "抽样核对"} and len(out["steps"]) == 9 and "grouping" in out["errors"]["ads_tb_funnel"]
+
+
+def test_the_first_evening_without_access(tmp_path, monkeypatch):
+    odps = Odps()
+    monkeypatch.setattr(odps, "get_table", lambda *a, **k: 1/0)
+    out = first.first(Cloud(odps, tmp_path/"scanned.json"), tmp_path/"runs", tmp_path/"rows", QUIET)
+    assert out["steps"] == {} and "error" in json.loads((tmp_path/"runs"/"look.json").read_text(encoding="utf-8"))["tables"]["behavior"]
