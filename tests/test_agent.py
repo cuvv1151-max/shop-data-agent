@@ -84,8 +84,13 @@ def test_the_same_call_is_not_run_again(tools):
 def test_plain_talk_is_nudged_and_silence_ends(tools):
     given, _, model = ask(tools, "收入大概一百万。", LOOK, COUNT, RIGHT)
     assert "final_answer" in model.seen[1][0][-1]["content"] and given["status"] == "answered"
-    given, events, model = ask(tools, *["嗯"]*TURNS)
-    assert given["status"] == "failed" and len(model.seen) == TURNS and model.seen[-1][1] == ["final_answer"]
+    given, events, model = ask(tools, *["嗯"]*(TURNS+1))
+    assert given["status"] == "failed" and len(model.seen) == TURNS+1 and model.seen[-1][1] == ["final_answer"]
+
+
+def test_an_answer_in_plain_words_at_the_end_gets_one_more_chance(tools):
+    given, _, model = ask(tools, LOOK, COUNT, *["嗯"]*(TURNS-3), "收入是 991,440 元。", RIGHT)
+    assert given["status"] == "answered" and given["value"] and len(model.seen) == TURNS+1
 
 
 def test_several_calls_at_once(tools):
@@ -129,7 +134,7 @@ def put(tools, question, *lines):
 def test_a_yes_or_no_question_wants_a_yes_or_no(tools):
     question = "2017 年 7 月的收入只比 6 月多一点，有没有口径上的原因？"
     say = lambda value: [answer(value=value, evidence=["metric.income"], causes=["口径变更"])]
-    given, back, _ = put(tools, question, LOOK, say("口径变更"), say(""), say("是"))
+    given, back, _ = put(tools, question, LOOK, say("口径变更（2017-07-01 起扣代金券）"), say(""), say("是"))
     assert "是" in back[0][0] and "是" in back[1][0] and back[2] == [] and given["value"] == "是"
     assert put(tools, "运营日报的 GMV 含运费吗？", LOOK, [answer(value="否", evidence=["metric.income"])])[1] == [[]]
     assert put(tools, "收入怎么算？", LOOK, [answer(value="签收口径", evidence=["metric.income"])])[1] == [[]]
@@ -142,5 +147,13 @@ def test_a_fault_in_the_data_has_to_be_seen_by_the_checks(index, queries):
         say = lambda *causes: [answer(causes=list(causes), tables=["ods_orders"], evidence=["check_quality"])]
         _, back, model = put(tools, "2018-04-11 的订单怎么这么少？", check, say("数据缺失", "产出延迟"), say("数据缺失"))
         assert "产出延迟" in back[0][0] and "数据缺失" not in back[0][0] and back[1] == [] and "11:" in model.seen[1][0][-1]["content"]
+        assert put(tools, "2018-04-11 的订单怎么这么少？", check, say("产出延迟"), say("产出延迟"))[1][1] == []             # said once, then it is the model's word
         known = [answer(causes=["数据缺失"], evidence=["event.known_gaps"])]
         assert put(tools, "2018-03-08 中午为什么没有订单？", [("search_docs", dict(query="已知的订单缺口"))], known)[1] == [[]]
+
+
+def test_the_name_of_a_table_belongs_in_its_own_field(tools):
+    up = [("get_lineage", dict(table="ods_order_reviews", direction="down"))]
+    given, back, _ = put(tools, "ods_order_reviews 停更会影响哪张报表？", up, [answer(value="ads_seller_board", evidence=["get_lineage"])],
+                         [answer(tables=["ads_seller_board"], evidence=["get_lineage"])])
+    assert "ads_seller_board" in back[0][0] and back[1] == [] and given["tables"] == ["ads_seller_board"]

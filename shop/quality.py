@@ -66,15 +66,19 @@ def joined(con, tables):
             share, = con.execute(f"select avg(case when {a} in (select {b} from {right}) then 1.0 else 0 end) from {left} "
                                  f"where {a} is not null").fetchone()
             if share < least:
-                yield finding("关联失败", left, f"{left}.{a} 只有 {share:.2%} 能在 {right}.{b} 里找到，正常应不低于 {least:.1%}"+lengths(con, left, a, right, b),
+                yield finding("关联失败", left, f"{left}.{a} 只有 {share:.2%} 能在 {right}.{b} 里找到，正常应不低于 {least:.1%}"+side(con, left, a, right, b),
                               share=round(share, 4), other=right)
 
 
-def lengths(con, left, a, right, b):
-    """Whether the keys without a partner are written differently: all keys of the other table have one length, and theirs is another."""
-    short, long = con.execute(f"select min(length({b}::varchar)), max(length({b}::varchar)) from {right}").fetchone()
-    odd, = con.execute(f"select mode(length({a}::varchar)) from {left} where {a} not in (select {b} from {right} where {b} is not null)").fetchone()
-    return f"；找不到的大多是 {odd} 位，{right}.{b} 都是 {short} 位" if short == long and odd not in (None, short) else ""
+def side(con, left, a, right, b):
+    """Which side of a failed match looks wrong: the keys are written differently here, or the other table lacks rows."""
+    lost = f"from {left} where {a} not in (select {b} from {right} where {b} is not null)"
+    short, long, rows = con.execute(f"select min(length({b}::varchar)), max(length({b}::varchar)), count(*) from {right}").fetchone()
+    odd, n = con.execute(f"select mode(length({a}::varchar)), count(distinct {a}) {lost}").fetchone()
+    if short == long and odd not in (None, short):
+        return f"；找不到的大多是 {odd} 位，{right}.{b} 都是 {short} 位，是 {left}.{a} 的写法不对"
+    some = "、".join(str(x) for x, in con.execute(f"select distinct {a} {lost} order by 1 limit 3").fetchall())
+    return f"；找不到的有 {n:,} 个取值（例如 {some}），写法没有问题，{right} 现在有 {rows:,} 行，更像是它缺了一部分"
 
 
 def complete(con, tables):

@@ -1,11 +1,12 @@
 """The work on MaxCompute, rehearsed on this computer with a small made-up copy of the tables."""
 import datetime as dt
 import json
+import types
 
 import pytest
 
 from big import build as b
-from big import check, compare, first, key, look, sample
+from big import business, check, checks, compare, first, key, look, sample
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
 
@@ -78,10 +79,50 @@ def test_the_limit(odps, tmp_path):
 
 
 def test_the_access_is_looked_at_before_it_is_saved():
-    good = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log", "cn-beijing")
+    good = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log")
     assert key.problem(*good) is None
-    for place, bad in enumerate(("AKID123456789", "short", "Taobao-Log", "北京")):
+    for place, bad in enumerate(("AKID123456789", "short", "Taobao-Log")):
         assert key.problem(*good[:place], bad, *good[place+1:])
+
+
+class Regions:
+    """Accounts in seven regions: a project in Shanghai, a wrong key, a member that was not added yet, no network."""
+
+    def __init__(self, home="cn-shanghai", error=None):
+        self.home, self.error, self.asked = home, error, []
+
+    def __call__(self, id, secret, project, region):
+        self.asked.append(region)
+
+        def exists(name):
+            if self.error and (region == self.home or self.home is None):
+                raise RuntimeError(self.error)
+            return region == self.home and name == "taobao_log"
+        return types.SimpleNamespace(exist_project=exists, list_projects=lambda max_items: [types.SimpleNamespace(name="taobao_log")] if region == self.home else [])
+
+
+def test_the_region_of_the_project_is_found():
+    who = ("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ")
+    assert key.locate(*who, "taobao_log", Regions()) == ("cn-shanghai", "")
+    region, wrong = key.locate(*who, "taobao_logs", Regions())
+    assert region == "" and "taobao_logs" in wrong and "能看到的项目：taobao_log" in wrong
+    assert "成员" in key.locate(*who, "taobao_log", Regions(error="ODPS-0420095: Access Denied - Authorization Failed [4002]"))[1]
+    assert "AccessKey" in key.locate(*who, "taobao_log", Regions(None, "ODPS-0410051: Invalid credentials - accessKeyId not found"))[1]
+    assert "网络" in key.locate(*who, "taobao_log", Regions(None, "ConnectTimeout"))[1]
+
+
+def test_a_wrong_region_in_the_file_is_put_right(tmp_path, monkeypatch, capsys):
+    saved = dict(id="LTAI5tAbCdEfGh123456", secret="abcdefghij0123456789ABCDEFGHIJ", project="taobao_log", region="cn-beijing")
+    monkeypatch.setattr(key.key, "FILE", tmp_path/"keys.json")
+    monkeypatch.setattr("sys.argv", ["key"])
+    key.key.save(key="sk-other", maxcompute=saved)
+    key.main(Regions())
+    assert key.read() == dict(saved, region="cn-shanghai") and "上海" in capsys.readouterr().out
+    monkeypatch.setattr(key.key, "ask", lambda title, labels, problem: (saved["id"], saved["secret"], "taobao_log") if "没有叫" in problem(saved["id"], saved["secret"], "x_y_z") and
+                        problem(saved["id"], saved["secret"], "taobao_log") == "" else None)
+    key.key.save(maxcompute=dict(saved, project="wrong_name"))
+    key.main(Regions())
+    assert key.read()["project"] == "taobao_log" and json.loads((tmp_path/"keys.json").read_text())["key"] == "sk-other"
 
 
 def test_every_raw_row_has_a_place(built, job, odps):
@@ -211,6 +252,43 @@ def test_the_stages_of_a_job():
     s = stages(SUMMARY)
     assert s["M1"]["machines"] == 4 and s["R2_1"] == dict(machines=5, seconds=1., slowest=1., average=.2, most_rows=12000, average_rows=4000)
     assert stages(None) == {} == stages("nothing of the kind")
+
+
+def test_the_lineage_of_the_pipeline():
+    q = business.queries()
+    for table in (*b.LANDING, *b.WORK):
+        assert q.columns[table] == [*b.COLUMNS[table], *b.PARTS[table]], table           # the queries name their columns as the tables do
+    assert q.order()[0] == "ods_tb_behavior" and set(q.columns) == {*b.LANDING, *b.WORK, *look.TABLES.values()}
+    assert q.origin("ads_tb_funnel", "bought") >= {("behavior_log", "btag"), ("behavior_log", "time_stamp")}
+    assert "ads_tb_ad_daily" not in q.impact("behavior_log") and {"ads_tb_ad_daily", "ads_tb_segment"} <= set(q.impact("adv_raw_sample"))
+    assert set(q.impact("user_profile")) == {"ads_tb_segment"} and set(q.impact("adv_ad_feature", "cate_id")) == {"dwd_tb_impression", "ads_tb_ad_daily"}
+
+
+def test_the_second_business_uses_the_same_program(built, odps, tmp_path):
+    """The reports in a file of their own, and the agent's tools on it."""
+    import duckdb
+
+    from shop import faults
+    from shop.agent import SCHEMA_ONLY, Agent
+    from shop.tools import Tools
+    with duckdb.connect(str(tmp_path/"taobao.duckdb")) as con:
+        for table in b.REPORTS:
+            rows = odps.con.execute(f"select * from {table}").to_arrow_table()
+            con.execute(f"create table {table} as select * from rows")
+    con = faults.connect(db=tmp_path/"taobao.duckdb")
+    tools = Tools(con, None, {}, business.queries(), checks=checks)
+    assert tools.check_quality()["problems"] == "没有发现问题" and "error" in tools.check_quality("dws_order")
+    assert tools.get_lineage("user_profile", "down")["reports"] == ["ads_tb_segment"]
+    text = Agent(None, tools, SCHEMA_ONLY, business.TAOBAO).system
+    assert "今天是 2017-05-14" in text and "ads_tb_funnel(" in text and "dws_order" not in text
+    con.close()
+    with duckdb.connect(str(tmp_path/"taobao.duckdb")) as con:
+        con.execute("delete from ads_tb_retention where dt = '2017-05-02'")
+        con.execute("insert into ads_tb_segment select * from ads_tb_segment limit 1")
+    con = faults.connect(db=tmp_path/"taobao.duckdb")
+    found = Tools(con, None, {}, business.queries(), checks=checks).check_quality(day="2017-05")["problems"]
+    assert {(p["rule"], p.get("table")) for p in found} == {("数据缺失", "ads_tb_retention"), ("数据重复", "ads_tb_segment"), ("数据缺失", None)}    # None: May 14 to 31
+    con.close()
 
 
 def test_the_first_evening(tmp_path, monkeypatch):

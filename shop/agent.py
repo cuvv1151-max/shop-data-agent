@@ -14,26 +14,24 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from . import docs, faults, search
-from .lineage import Queries
+from .business import OLIST
 from .tools import CAUSES, SPECS, Tools, schema
 
 TURNS, REPAIRS, RETURNS = 10, 2, 2          # model calls per question, repairs of a failing query, answers sent back
 LONGEST = 9000                              # letters of one tool result that the model gets to see
 FOUND_BY_CHECKS = ("数据缺失", "数据重复", "关联失败", "产出延迟")      # causes that the quality checks can confirm
-TODAY = "2018-08-22"
 
-BASE = f"""你是一家电商公司的数据助手，回答同事关于经营数据的问题。今天是 {TODAY}。
-
-怎么做：
+BASE = """怎么做：
 - 用工具查，不凭印象回答。问题要的那个数，让 SQL 直接算出来，不要自己心算；规则里写明的数除外。
 - SQL 报错时，看清报错再改。
 - 数据里没有的，final_answer 的 status 填 not_found，说明缺什么；不要猜，也不要用别的数字代替。
-- 查清楚以后，一定用 final_answer 提交答案，只提交一次。"""
+- 查到的结果够回答问题了，就调用 final_answer 提交，不用反复验证，也不要把答案写成普通文字。"""
 WITHOUT = """
 - 这里没有文档可查，只有下面的表结构。evidence 留空。"""
 WITH = """
 - 先用 search_docs 查清指标怎么算、按哪个日期、有没有改过口径，再写 SQL。文档里的口径优先于你的常识。
 - 问改动会影响什么、数据从哪来，用 get_lineage；问数字异常、突然变化、怀疑数据有问题，先用 check_quality。
+- 说数据里没有以前，用 search_docs 查一次有没有写明“没有哪些数据”和“哪些日期可以用”的条目，依据填写明这一点的那条。
 - evidence 填真正用到的依据：文档条目编号，或者 get_lineage、check_quality。状态是“待核对”的条目不能当依据。"""
 
 
@@ -47,6 +45,7 @@ class Way:
 
 SCHEMA_ONLY = Way("schema", ("run_sql",), BASE+WITHOUT)
 FULL = Way("full")
+OWN = object()                              # stands for the documents of the business itself
 
 
 class State(TypedDict):
@@ -87,9 +86,9 @@ def near(a, b):
 
 
 class Agent:
-    def __init__(self, model, tools, way=FULL):
+    def __init__(self, model, tools, way=FULL, business=OLIST):
         self.model, self.tools, self.way = model, tools, way
-        self.system = f"{way.rules}\n\n表结构：\n{schema(tools.con)}"
+        self.system = f"{business.about}今天是 {business.today}。\n\n{way.rules}\n\n表结构：\n{schema(tools.con)}"
         self.specs = [SPECS[name] for name in way.tools]+[SPECS["final_answer"]]
         graph = StateGraph(State)
         graph.add_node("think", self.think)
@@ -114,7 +113,7 @@ class Agent:
         event = dict(kind="model", text=reply.text, calls=[dict(name=n, arguments=a) for _, n, a in reply.calls], tokens=list(reply.tokens),
                      yuan=reply.yuan, seconds=round(reply.seconds, 2))
         out = dict(messages=[*extra, reply.message()], events=[event], turns=1)
-        if last and not any(n == "final_answer" for _, n, _ in reply.calls):
+        if state["turns"] >= TURNS and not any(n == "final_answer" for _, n, _ in reply.calls):      # it was told twice
             out["answer"] = dict(status="failed", value="", answer=reply.text or "步数用完，没有得出答案", causes=[], tables=[], evidence=[])
         return out
 
@@ -126,12 +125,15 @@ class Agent:
 
     def act(self, state):
         messages, events, failed = [], [], state["failed"]
-        before = {(e["name"], e["arguments"]): e["result"] for e in state["events"] if e["kind"] == "tool"}
+        before = {}
+        for e in state["events"]:
+            if e["kind"] == "tool":
+                before.setdefault((e["name"], e["arguments"]), e["result"])
         for call in state["messages"][-1]["tool_calls"]:
             name, arguments = call["function"]["name"], call["function"]["arguments"]
             start = time.perf_counter()
             if (name, arguments) in before:
-                result = dict(note="刚才已经查过，结果一样", same_as_before=before[name, arguments])
+                result = dict(note="刚才已经查过，结果一样，不要再查一遍", same_as_before=before[name, arguments])
             elif name not in self.way.tools:
                 result = dict(error=f"没有工具 {name}")
             else:
@@ -183,14 +185,20 @@ class Agent:
                 wrong.append("没有写依据")
         if odd := [c for c in answer["causes"] if c not in CAUSES]:
             wrong.append(f"causes 只能从给定的原因里选，没有 {'、'.join(map(str, odd))}")
-        if missing := [t for t in answer["tables"] if t not in self.tools.queries.columns and t != "ops_task_run"]:
+        tables = {*self.tools.queries.columns, "ops_task_run"}
+        if missing := [t for t in answer["tables"] if t not in tables]:
             wrong.append(f"没有这些表：{'、'.join(map(str, missing))}")
+        if not answer["tables"] and (named := [t for t in re.split(r"[\s,，、;；]+", answer["value"]) if t in tables]):
+            wrong.append(f"表名填在 tables 里：{'、'.join(named)}")
         if "check_quality" in self.way.tools and not any(e.startswith("event.") for e in answer["evidence"]):
             reported = {p["rule"] for v in done if v["name"] == "check_quality" for k in ("problems", "on_other_days")
                         for p in v["result"].get(k) or [] if isinstance(p, dict)}
             if guessed := [c for c in answer["causes"] if c in FOUND_BY_CHECKS and c not in reported]:
-                wrong.append(f"check_quality 没有报出{'、'.join(guessed)}。换个范围再查一次，确实没有就删掉")
-        if answer["status"] == "answered" and yes_or_no(question) and answer["value"].strip("“”。") not in ("是", "否") and not re.search(r"\d", answer["value"]):
+                note = f"check_quality 没有报出{'、'.join(guessed)}。文档里写明了就保留，并引用那条文档；否则换个范围再查一次，确实没有就删掉"
+                if not any(note in v["problems"] for v in events if v["kind"] == "check"):        # said once; after that it is the model's word
+                    wrong.append(note)
+        if answer["status"] == "answered" and yes_or_no(question) and answer["value"].strip("“”。") not in ("是", "否") and not re.fullmatch(
+                r"[-\d.,%:/年月日 ]+", answer["value"]):
             wrong.append("问题问的是“是不是”“有没有”，value 填“是”或“否”，原因和数字写在 causes 和 answer 里")
         value = as_number(answer["value"])
         if answer["status"] == "answered" and value is not None:
@@ -221,18 +229,20 @@ class Agent:
 
 class Office:
     """What the agents share: the model, the documents with their index, and the lineage. Every agent gets its own connection."""
+    business = OLIST
 
-    def __init__(self, model, folder=docs.KNOWLEDGE):
-        self.model, self.folder, self.queries = model, folder, Queries()
-        self.index = search.Index(docs.read(folder), model) if folder else None
-        self.known = docs.changed(folder) if folder else {}
+    def __init__(self, model, folder=OWN, business=OLIST):
+        self.model, self.business, self.queries = model, business, business.queries()
+        self.folder = business.knowledge if folder is OWN else folder
+        self.index = search.Index(docs.read(self.folder), model) if self.folder else None
+        self.known = docs.changed(self.folder, self.queries) if self.folder else {}
 
     def tools(self, fault=None, **how):
-        con = faults.connect(fault, **how)
-        return Tools(con, self.index, docs.doubtful(con, self.folder, known=self.known) if self.folder else {}, self.queries)
+        con = faults.connect(fault, db=self.business.db, **how)
+        return Tools(con, self.index, docs.doubtful(con, self.folder, known=self.known) if self.folder else {}, self.queries, checks=self.business.checks)
 
     def agent(self, way=FULL, fault=None, **how):
-        return Agent(self.model, self.tools(fault, **how), way)
+        return Agent(self.model, self.tools(fault, **how), way, self.business)
 
 
 def main(question):

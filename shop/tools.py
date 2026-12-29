@@ -42,6 +42,7 @@ SPECS = {s["function"]["name"]: s for s in [
                     "数字不带单位和千分位，比率写成小数、保留四位，别的小数保留两位。只问原因、只问哪些表时留空"),
          answer=text("给提问人看的回答，三句以内，写明口径"),
          causes=dict(type="array", items=text("原因", enum=CAUSES), description="问原因时填，只填确实成立的；没有问原因就留空。"
+                     "“订单量变化”“客单价变化”“促销活动”“外部事件”只用来解释一个指标为什么涨跌，两个数对不上不选它们。"
                      "数据缺失指有的时段、地区或记录没有进来；产出延迟指表出得晚、数据并不缺。两者不要混在一起"),
          tables=dict(type="array", items=text("表名"), description="问涉及哪些表时填：问影响就列受影响的报表，问问题出在哪就只列源头那一张；没有问就留空"),
          evidence=dict(type="array", items=text("文档条目编号，例如 metric.gmv；或者 get_lineage、check_quality"),
@@ -62,8 +63,8 @@ def plain(x):
 class Tools:
     """The tools on one connection to the warehouse. `doubtful` are the document entries that wait for a second look."""
 
-    def __init__(self, con, index=None, doubtful=(), queries=None, k=5):
-        self.con, self.index, self.doubtful, self.queries, self.k = con, index, dict(doubtful), queries or Queries(), k
+    def __init__(self, con, index=None, doubtful=(), queries=None, k=5, checks=quality):
+        self.con, self.index, self.doubtful, self.queries, self.k, self.checks = con, index, dict(doubtful), queries or Queries(), k, checks
 
     def search_docs(self, query: str) -> dict:
         out = []
@@ -123,18 +124,21 @@ class Tools:
         return out
 
     def check_quality(self, table: str | None = None, day: str | None = None) -> dict:
-        if table and table not in quality.KEYS and table != "ops_task_run":
+        checks = self.checks
+        if table and table not in checks.KEYS and table != "ops_task_run":
             return dict(error=f"没有表 {table}")
         try:
             days = quality.period(day) if day else None
         except ValueError:
             return dict(error="日期要写成 2018-08-09 这样，月份写成 2018-08")
-        order = {t: n for n, t in enumerate([t for t in quality.KEYS if t.startswith("ods_")]+self.queries.order())}
-        found = sorted(quality.check(self.con, table, None, self.queries), key=lambda f: order.get(f["table"], 99))
+        order = {t: n for n, t in enumerate([t for t in checks.KEYS if t.startswith("ods_")]+self.queries.order())}
+        found = sorted(checks.check(self.con, table, None, self.queries), key=lambda f: order.get(f["table"], 99))
         scope = f"{table} 和它的上游" if table else "全部表"
         show = lambda f: dict(rule=AS_CAUSE.get(f["rule"], f["rule"]), table=f["table"], text=f["text"], **{k: f[k] for k in ("first_day", "last_day") if k in f})
         here = [show(f) for f in found if not days or quality.concerns(f, *days)]
-        out = dict(checked=f"{scope}，{quality.FIRST} 到 {quality.LAST}"+(f"，只看 {day}" if day else ""), problems=here or "没有发现问题")
+        if days and (days[0] < checks.FIRST or days[1] > checks.LAST):
+            here.append(dict(rule="数据缺失", text=f"问的日期有一部分在 {checks.FIRST} 到 {checks.LAST} 以外，那里的源数据没有取全，数变少不能当成业务变化"))
+        out = dict(checked=f"{scope}，{checks.FIRST} 到 {checks.LAST}"+(f"，只看 {day}" if day else ""), problems=here or "没有发现问题")
         if elsewhere := [show(f) for f in found if days and not quality.concerns(f, *days)]:
             out["on_other_days"] = elsewhere[:5]
         return out

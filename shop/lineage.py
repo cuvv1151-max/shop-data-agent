@@ -26,15 +26,23 @@ def source_of(scope, name):
     return source if isinstance(source, Scope) else source.name
 
 
+def branches(scope):
+    """The queries that a union puts under each other, or the one query."""
+    return [b for s in scope.set_operation_scopes for b in branches(s)] if scope.set_operation_scopes else [scope]
+
+
 def follow(scope, column, deciding=True):
     """The columns of real tables behind one column of a query, through its sub-queries. With `deciding`, also what decides
     whether there is a value at all: the filters of those sub-queries and the keys of a left join."""
     source = source_of(scope, column.table)
     if not isinstance(source, Scope):
         found = {(source, column.name)}
+    elif isinstance(source.expression, exp.Unnest):         # a list unfolded into rows: what the list is made of
+        found = read(scope, source.expression, deciding)
     else:
-        part = next(e for e in source.expression.selects if e.alias_or_name == column.name)
-        found = read(source, part, deciding) | (rows(source) if deciding else set())
+        place, found = [e.alias_or_name for e in source.expression.selects].index(column.name), set()
+        for one in branches(source):
+            found |= read(one, one.expression.selects[place], deciding) | (rows(one) if deciding else set())
     for join in scope.expression.args.get("joins") or [] if deciding else []:
         if join.side == "LEFT" and join.alias_or_name == column.table:
             keys = list(join.args["on"].find_all(exp.Column))
@@ -57,7 +65,10 @@ def rows(scope):
     joins = query.args.get("joins") or []
     for name in [first.this.alias_or_name, *(j.alias_or_name for j in joins if j.side != "LEFT")]:
         if isinstance(source := source_of(scope, name), Scope):
-            found |= rows(source)
+            if isinstance(source.expression, exp.Unnest):
+                found |= read(scope, source.expression)
+            else:
+                found |= {c for one in branches(source) for c in rows(one)}
     for join in joins:
         if join.side != "LEFT" and join.args.get("on"):
             found |= read(scope, join.args["on"])
@@ -81,10 +92,10 @@ def neutral(query):
 
 
 class Queries:
-    """The SQL files of a folder: one file, one table, one query."""
+    """The SQL files of a folder: one file, one table, one query. Or the same as texts, with the columns of the source tables."""
 
-    def __init__(self, folder=ROOT/"sql"):
-        self.text = {p.stem: p.read_text(encoding="utf-8") for p in sorted(Path(folder).glob("*.sql"))}
+    def __init__(self, folder=ROOT/"sql", texts=None, sources=None):
+        self.text, self.sources = texts or {p.stem: p.read_text(encoding="utf-8") for p in sorted(Path(folder).glob("*.sql"))}, sources
         self.query, self.reads = {}, {}
         for table, text in self.text.items():
             create = sqlglot.parse_one(text, dialect=DIALECT)
@@ -124,8 +135,11 @@ class Queries:
     @functools.cached_property
     def columns(self):
         """The columns of every table; those of the source tables come from the loader."""
-        from .build import COLUMNS, SEEDS
-        known = {t: list(c) for t, c in COLUMNS.items()} | {t: list(c) for t, (_, c) in SEEDS.items()}
+        if self.sources is None:
+            from .build import COLUMNS, SEEDS
+            known = {t: list(c) for t, c in COLUMNS.items()} | {t: list(c) for t, (_, c) in SEEDS.items()}
+        else:
+            known = {t: list(c) for t, c in self.sources.items()}
         for table in self.order():
             known[table] = [e.alias_or_name for e in self.query[table].selects]
         return known

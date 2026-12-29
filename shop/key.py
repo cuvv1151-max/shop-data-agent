@@ -57,6 +57,8 @@ def window(title, labels, problem):
 
     def done(event=None):
         values = tuple(f.get().strip() for f in fields)
+        say.config(text="正在检查……", fg="#000000")
+        root.update()
         if wrong := problem(*values):
             say.config(text=wrong, fg="#b3261e")
         else:

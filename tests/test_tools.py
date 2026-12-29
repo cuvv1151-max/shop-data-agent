@@ -83,10 +83,22 @@ def test_a_month_finds_what_one_of_its_days_would_miss(index, queries):
 def test_keys_that_lost_their_zeros_are_named_where_it_happened(index, queries):
     with faults.connect("short_zip") as broken:
         first, *others = module.Tools(broken, index, {}, queries).check_quality("ads_distance_monthly")["problems"]
-        assert first["table"] == "dim_customer" and "大多是 4 位，dim_zip.zip 都是 5 位" in first["text"] and {p["table"] for p in others} == {"dwd_order"}
+        assert first["table"] == "dim_customer" and "大多是 4 位，dim_zip.zip 都是 5 位，是 dim_customer.zip 的写法不对" in first["text"] and {p["table"] for p in others} == {"dwd_order"}
 
 
 def test_a_wrong_name_comes_back_with_the_right_ones(tools):
     out = tools.run_sql("with a as (select goods from ads_ops_daily) select sum(goods) from a join nope on true")
     assert "gmv" in out["columns"]["ads_ops_daily"] and out["no_such_table"] == ["nope"]
     assert "columns" not in tools.run_sql("selec 1") and "columns" not in tools.run_sql("select 'a'::integer as x")
+
+
+def test_days_without_complete_data_are_called_out(tools):
+    for day in ("2018-08", "2018-08-27", "2016-12"):
+        assert tools.check_quality(day=day)["problems"][-1]["rule"] == "数据缺失", day
+    assert tools.check_quality(day="2018-07")["problems"] == tools.check_quality(day="2018-08-21")["problems"] == "没有发现问题"
+
+
+def test_a_list_that_came_in_part_is_named_as_the_side_that_lacks_something(index, queries):
+    with faults.connect("names_cut") as broken:
+        only, = module.Tools(broken, index, {}, queries).check_quality()["problems"]
+        assert "写法没有问题，ods_category_names 现在有 25 行，更像是它缺了一部分" in only["text"]
