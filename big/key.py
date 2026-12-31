@@ -69,7 +69,7 @@ def route(reach=reach):
             if not (wrong := reach(region, direct)):
                 return direct, ""
             seen.setdefault(direct, wrong)
-    return None, f"连不上阿里云，两条路都试过了。\n  不走代理：{seen[True]}\n  走系统代理（{proxy()}）：{seen[False]}\n检查网络和代理软件；还不行就把这几行发给 Claude，里面没有密钥。"
+    return None, f"连不上阿里云，两条路都试过了。\n  不走代理：{seen[True]}\n  走系统代理（{proxy()}）：{seen[False]}\n先退出 VPN 或代理软件，再运行一次。还不行就把这几行发给 Claude，里面没有密钥。"
 
 
 def locate(id, secret, project, open=connect):

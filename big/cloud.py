@@ -10,10 +10,18 @@ from . import DATA, key
 LIMIT = 800.                                    # GB x complexity; the free quota of a new account covers about 1,100
 HINTS = {"odps.namespace.schema": "true", "odps.sql.type.system.odps2": "true", "odps.sql.allow.fullscan": "true"}
 PUBLIC = "bigdata_public_dataset.commerce"
+WAITS = (2, 5, 10, 20, 40, 60, 60, 60)          # seconds before asking once more when the connection broke, about four minutes in all
 
 
 class OverLimit(RuntimeError):
     pass
+
+
+def broken(error):
+    """Whether it was the connection that failed, and not the service that said no."""
+    from requests import RequestException
+    from urllib3.exceptions import HTTPError
+    return isinstance(error, (RequestException, HTTPError, ConnectionError, TimeoutError))
 
 
 def complexity(sql):
@@ -75,9 +83,20 @@ class Cloud:
         """GB x complexity of all queries so far."""
         return json.loads(self.ledger.read_text())["billed"] if self.ledger.exists() else 0.
 
+    def steady(self, work):
+        """Does the work, and does it once more after a while when the connection breaks. All statements here may run twice: they overwrite."""
+        for wait in (*WAITS, None):
+            try:
+                return work()
+            except Exception as error:
+                if wait is None or not broken(error):
+                    raise
+                print(f"  网络断了一下，{wait} 秒后接着来", flush=True)
+                time.sleep(wait)
+
     def price(self, sql, **hints):
         """(gigabytes a query will read, its complexity)"""
-        cost = self.odps.execute_sql_cost(sql, hints=HINTS | hints)
+        cost = self.steady(lambda: self.odps.execute_sql_cost(sql, hints=HINTS | hints))
         return (cost.input_size or 0)/2**30, float(cost.complexity or 1)
 
     def run(self, name, sql, rows=False, **hints):
@@ -87,12 +106,15 @@ class Cloud:
         priced = True
         try:
             gb, weight = (0., 0.) if moves else self.price(sql, **hints)
-        except Exception:                           # if the query itself is wrong, running it says so and is free
+        except Exception as error:                  # if the query itself is wrong, running it says so and is free
+            if broken(error):
+                raise
             gb, weight, priced = 0., complexity(sql), False
         if self.billed+gb*weight > self.limit or not priced and self.billed > .9*self.limit:
             raise OverLimit(f"{name} 要扫 {gb*weight:.0f} GB，加上已经用掉的 {self.billed:.0f} GB 会超过 {self.limit:.0f} GB 的上限")
         start = time.perf_counter()
-        instance = self.odps.execute_sql(sql, hints=HINTS | hints)
+        instance = self.steady(lambda: self.odps.run_sql(sql, hints=HINTS | hints))
+        self.steady(instance.wait_for_success)
         waited = time.perf_counter()-start
         summary = None if moves else self.summary(instance)
         inside = (instance.end_time-instance.start_time).total_seconds() if instance.end_time and instance.start_time else None
@@ -105,22 +127,26 @@ class Cloud:
         self.ledger.parent.mkdir(parents=True, exist_ok=True)
         self.ledger.write_text(json.dumps(dict(billed=round(self.billed+gb*weight, 4))))
         if rows:
-            with instance.open_reader(**(dict(tunnel=True, limit=False) if rows == "all" else {})) as reader:
-                found = [list(record) for record in reader]         # every record as (column, value) pairs
+            def read():
+                with instance.open_reader(**(dict(tunnel=True, limit=False) if rows == "all" else {})) as reader:
+                    return [list(record) for record in reader]      # every record as (column, value) pairs
+            found = self.steady(read)
             out["columns"], out["rows"] = [c for c, _ in found[0]] if found else [], [[plain(x) for _, x in r] for r in found]
         return out
 
     def summary(self, instance):
         """What MaxCompute says of a finished job. A missing summary stops nothing."""
         try:
-            return instance.get_task_summary()
+            return self.steady(instance.get_task_summary)
         except Exception:
             return None
 
     def table(self, name):
         """A whole table without partitions as an Arrow table, through the tunnel."""
-        with self.odps.get_table(name).open_reader(arrow=True) as reader:
-            return reader.read_all()
+        def read():
+            with self.odps.get_table(name).open_reader(arrow=True) as reader:
+                return reader.read_all()
+        return self.steady(read)
 
     def hide(self, text):
         """A text without the key, the name or number of the account, and the name of the project."""

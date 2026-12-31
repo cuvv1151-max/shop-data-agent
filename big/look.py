@@ -78,8 +78,12 @@ def queries(v):
 def described(cloud, table):
     """The columns and the size of one of the public tables."""
     project, schema = PUBLIC.split(".")
-    t = cloud.odps.get_table(TABLES[table], project=project, schema=schema)
-    t.reload()
+
+    def ask():
+        found = cloud.odps.get_table(TABLES[table], project=project, schema=schema)
+        found.reload()
+        return found
+    t = cloud.steady(ask)
     return dict(name=TABLES[table], columns=[dict(name=c.name, type=str(c.type), comment=c.comment or "") for c in t.table_schema.columns], bytes=t.size or 0,
                 partitions=[c.name for c in t.table_schema.partitions])
 

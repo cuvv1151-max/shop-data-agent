@@ -11,6 +11,7 @@ import pytest
 
 from big import build as b
 from big import business, check, checks, compare, first, key, look, reports, sample
+from big import cloud as door
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
 
@@ -58,19 +59,59 @@ def test_the_first_look(odps, tmp_path):
 
 
 def test_a_query_that_fails_is_written_down_and_the_rest_goes_on(odps, tmp_path, monkeypatch):
-    cloud, real = Cloud(odps, tmp_path/"scanned.json"), odps.execute_sql
+    cloud, real = Cloud(odps, tmp_path/"scanned.json"), odps.run_sql
 
     def sometimes(sql, hints=None):
         if "percentile_approx" in sql:
             raise RuntimeError("ODPS-0130161: account LTAI0123456789 has no such function")
         return real(sql, hints)
-    monkeypatch.setattr(odps, "execute_sql", sometimes)
+    monkeypatch.setattr(odps, "run_sql", sometimes)
     cloud.secret, cloud.project = "LTAI0123456789", "my_logs"
     assert cloud.explain(RuntimeError("no privilege on projects/my_logs, principal: RAM$someone@example.com:shopdata, ALIYUN$13800000000, uid 1234567890123456")) == (
         "RuntimeError: no privilege on projects/***, principal: ***, ***, uid ***")
     assert look.look(cloud, tmp_path/"look.json", lambda *a, **k: None) == 2
     out = json.loads((tmp_path/"look.json").read_text(encoding="utf-8"))["queries"]
     assert "***" in out["广告信息：价格"]["error"] and "LTAI" not in json.dumps(out) and "rows" in out["行为：最热的类目"]
+
+
+def test_a_broken_connection_is_waited_out(odps, tmp_path, monkeypatch):
+    """The words of the real evening. Sending, waiting, reading and the look at a table are all done once more; a refusal of the service is not."""
+    from requests.exceptions import SSLError
+    cloud, slept = Cloud(odps, tmp_path/"scanned.json", limit=1e9), []
+    monkeypatch.setattr(door.time, "sleep", slept.append)
+
+    def shaky(real, times):
+        """Breaks the first times, then works."""
+        left = [times]
+
+        def call(*a, **k):
+            if left[0]:
+                left[0] -= 1
+                raise SSLError("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol")
+            return real(*a, **k)
+        return call
+    real = odps.run_sql
+
+    def sent(sql, hints=None):
+        job = real(sql, hints)
+        job.wait_for_success, job.open_reader = shaky(job.wait_for_success, 2), shaky(job.open_reader, 1)
+        return job
+    monkeypatch.setattr(odps, "run_sql", shaky(sent, 3))
+    monkeypatch.setattr(odps, "execute_sql_cost", shaky(odps.execute_sql_cost, 1))
+    monkeypatch.setattr(odps, "get_table", shaky(odps.get_table, 2))
+    assert cloud.run("a", "select 7 as x", rows=True)["rows"] == [[7]] and slept == [2, 2, 5, 10, 2, 5, 2]
+    assert look.described(cloud, "behavior")["name"] == "behavior_log" and len(slept) == 9
+    monkeypatch.setattr(odps, "run_sql", shaky(real, 99))
+    with pytest.raises(SSLError):
+        cloud.run("b", "select 7 as x")
+    assert slept[9:] == list(door.WAITS)
+
+    def refused(*a, **k):
+        raise RuntimeError("ODPS-0130131: Table not found")
+    monkeypatch.setattr(odps, "run_sql", refused)
+    with pytest.raises(RuntimeError, match="not found"):
+        cloud.run("c", "select 7 as x")
+    assert len(slept) == 9+len(door.WAITS)
 
 
 def test_the_limit(odps, tmp_path):
@@ -356,13 +397,13 @@ def test_the_first_evening(tmp_path, monkeypatch):
     assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
     assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
 
-    real = odps.execute_sql
+    real = odps.run_sql
 
     def sometimes(sql, hints=None):
         if "ads_tb_funnel" in sql and "insert" in sql:
             raise RuntimeError("ODPS-0130161: parse exception near grouping")
         return real(sql, hints)
-    monkeypatch.setattr(odps, "execute_sql", sometimes)
+    monkeypatch.setattr(odps, "run_sql", sometimes)
     out = first.first(cloud, tmp_path/"again", tmp_path/"rows", QUIET)
     assert set(out["errors"]) == {"ads_tb_funnel", "抽样核对"} and len(out["steps"]) == 9 and "grouping" in out["errors"]["ads_tb_funnel"]
 

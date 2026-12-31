@@ -88,13 +88,13 @@ class Odps:
     def execute_sql_cost(self, sql, hints=None):
         return types.SimpleNamespace(input_size=2**30, complexity=1.0, udf_num=0)
 
-    def execute_sql(self, sql, hints=None):
+    def run_sql(self, sql, hints=None):
         self.asked.append((sql, hints))
         out = self.statement(re.sub(r"--.*", "", sql).strip())
         columns, rows = [Column(d[0], "string") for d in out.description or []], out.fetchall() if out.description else []
         records = Reader([(c.name, x) for c, x in zip(columns, r)] for r in rows)
         now = dt.datetime(2026, 12, 29)
-        return types.SimpleNamespace(start_time=now, end_time=now+dt.timedelta(seconds=3), open_reader=lambda **how: records,
+        return types.SimpleNamespace(start_time=now, end_time=now+dt.timedelta(seconds=3), open_reader=lambda **how: records, wait_for_success=lambda: None,
                                      get_task_summary=lambda: Summary(Cost=dict(CPU=100, Memory=200, Input=2**30)))
 
     def get_table(self, name, project=None, schema=None):
