@@ -1,8 +1,13 @@
 """Taobao's logs as a second line of business for the assistant: the reports that MaxCompute worked out, the SQL behind them and the documents.
-The assistant itself is the program in shop/, unchanged."""
+The assistant itself is the program in shop/, unchanged.
+
+    python -m big.business               # which documents need another look
+    python -m big.business --approve     # somebody has looked: remember the texts and what the SQL says today
+"""
 import functools
 import json
 import re
+import sys
 
 import sqlglot
 
@@ -35,3 +40,13 @@ def queries():
 
 
 TAOBAO = Business("taobao", "你是淘宝数据组的数据助手，回答同事关于用户行为和广告数据的问题。", "2017-05-14", DATA/"taobao.duckdb", HOME/"knowledge", queries, checks)
+
+
+if __name__ == "__main__":
+    from shop import docs, faults
+    if "--approve" in sys.argv:
+        print(f"已记下 {docs.approve(TAOBAO.knowledge, queries())} 条")
+    bad = docs.doubtful(faults.connect(db=TAOBAO.db), TAOBAO.knowledge, queries())
+    for k, why in bad.items():
+        print(f"待核对  {k}：{'；'.join(why)}")
+    print(f"共 {len(docs.read(TAOBAO.knowledge))} 条，{len(bad)} 条待核对")
