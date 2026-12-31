@@ -1,0 +1,722 @@
+{
+ "steps": {
+  "大小": {
+   "ods_tb_behavior": 4.5883,
+   "dws_tb_user_cate_day": 0.4625
+  },
+  "once": {
+   "name": "once",
+   "seconds": 46.0,
+   "waited": 46.6,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {},
+   "priced": true,
+   "cpu": 160100,
+   "memory": 2476482,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.dws_tb_user_cate_day_once/dt=2017-04-22/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-22/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-23/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-23/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-24/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-24/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-25/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-25/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-26/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-26/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-27/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-27/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-28/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-28/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-29/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-29/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-30/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-30/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-01/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-01/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-02/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-02/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-03/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-03/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-04/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-04/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-05/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-05/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-06/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-06/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-07/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-07/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-08/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-08/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-09/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-09/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-10/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-10/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-11/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-11/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-12/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-12/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-13/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-13/act=1: \t***.default.ods_tb_behavior_once/dt=2017-04-22: \t***.default.ods_tb_behavior_once/dt=2017-04-23: \t***.default.ods_tb_behavior_once/dt=2017-04-24: \t***.default.ods_tb_behavior_once/dt=2017-04-25: \t***.default.ods_tb_behavior_once/dt=2017-04-26: \t***.default.ods_tb_behavior_once/dt=2017-04-27: \t***.default.ods_tb_behavior_once/dt=2017-04-28: \t***.default.ods_tb_behavior_once/dt=2017-04-29: \t***.default.ods_tb_behavior_once/dt=2017-04-30: \t***.default.ods_tb_behavior_once/dt=2017-05-01: \t***.default.ods_tb_behavior_once/dt=2017-05-02: \t***.default.ods_tb_behavior_once/dt=2017-05-03: \t***.default.ods_tb_behavior_once/dt=2017-05-04: \t***.default.ods_tb_behavior_once/dt=2017-05-05: \t***.default.ods_tb_behavior_once/dt=2017-05-06: \t***.default.ods_tb_behavior_once/dt=2017-05-07: \t***.default.ods_tb_behavior_once/dt=2017-05-08: \t***.default.ods_tb_behavior_once/dt=2017-05-09: \t***.default.ods_tb_behavior_once/dt=2017-05-10: \t***.default.ods_tb_behavior_once/dt=2017-05-11: \t***.default.ods_tb_behavior_once/dt=2017-05-12: \t***.default.ods_tb_behavior_once/dt=2017-05-13: \t***.default.ods_tb_behavior_once/dt=other: M1_***_20261231101819368gbl30ye9tgf_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 406665017 (min: 969745, max: 9539226, avg: 5350855)\n\t\tStreamLineWrite2: 289883554 (min: 2089444, max: 3923120, avg: 3814257)\n\t\tTableSink1: 0 (min: 0, max: 5217076, avg: 4165830)\nR2_1_***_20261231101819368gbl30ye9tgf_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead1: 406665017 (min: 8656029, max: 29456101, avg: 16266600)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 7161755, avg: 16266600)\nR3_1_***_20261231101819368gbl30ye9tgf_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead2: 289883554 (min: 11580250, max: 11622285, avg: 11595342)\n\tOutput Records:\n\t\tStreamLineWrite3: 85274879 (min: 3153782, max: 3823220, avg: 3410995)\n\t\tTableSink3: 0 (min: 0, max: 185728, avg: 1111131)\nR4_3_***_20261231101819368gbl30ye9tgf_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead3: 85274879 (min: 5693085, max: 9015363, avg: 7106239)\n\tOutput Records:\n\t\tTableSink4: 0 (min: 0, max: 1174971, avg: 7106239)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 25,
+     "most_rows": 29456101,
+     "average_rows": 16266600
+    },
+    "R3_1": {
+     "machines": 25,
+     "most_rows": 11622285,
+     "average_rows": 11595342
+    },
+    "R4_3": {
+     "machines": 12,
+     "most_rows": 9015363,
+     "average_rows": 7106239
+    }
+   },
+   "sizes": {
+    "ods_tb_behavior_once": 4.5235,
+    "dws_tb_user_cate_day_once": 0.4867
+   }
+  },
+  "once_own": {
+   "name": "once_own",
+   "seconds": 181.0,
+   "waited": 182.7,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {
+    "odps.sql.reshuffle.dynamicpt": "false"
+   },
+   "priced": true,
+   "cpu": 314346,
+   "memory": 4997884,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.dws_tb_user_cate_day_once/dt=2017-04-22/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-22/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-23/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-23/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-24/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-24/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-25/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-25/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-26/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-26/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-27/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-27/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-28/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-28/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-29/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-29/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-30/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-04-30/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-01/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-01/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-02/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-02/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-03/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-03/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-04/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-04/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-05/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-05/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-06/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-06/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-07/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-07/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-08/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-08/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-09/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-09/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-10/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-10/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-11/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-11/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-12/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-12/act=1: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-13/act=0: \t***.default.dws_tb_user_cate_day_once/dt=2017-05-13/act=1: \t***.default.ods_tb_behavior_once/dt=2017-04-22: \t***.default.ods_tb_behavior_once/dt=2017-04-23: \t***.default.ods_tb_behavior_once/dt=2017-04-24: \t***.default.ods_tb_behavior_once/dt=2017-04-25: \t***.default.ods_tb_behavior_once/dt=2017-04-26: \t***.default.ods_tb_behavior_once/dt=2017-04-27: \t***.default.ods_tb_behavior_once/dt=2017-04-28: \t***.default.ods_tb_behavior_once/dt=2017-04-29: \t***.default.ods_tb_behavior_once/dt=2017-04-30: \t***.default.ods_tb_behavior_once/dt=2017-05-01: \t***.default.ods_tb_behavior_once/dt=2017-05-02: \t***.default.ods_tb_behavior_once/dt=2017-05-03: \t***.default.ods_tb_behavior_once/dt=2017-05-04: \t***.default.ods_tb_behavior_once/dt=2017-05-05: \t***.default.ods_tb_behavior_once/dt=2017-05-06: \t***.default.ods_tb_behavior_once/dt=2017-05-07: \t***.default.ods_tb_behavior_once/dt=2017-05-08: \t***.default.ods_tb_behavior_once/dt=2017-05-09: \t***.default.ods_tb_behavior_once/dt=2017-05-10: \t***.default.ods_tb_behavior_once/dt=2017-05-11: \t***.default.ods_tb_behavior_once/dt=2017-05-12: \t***.default.ods_tb_behavior_once/dt=2017-05-13: \t***.default.ods_tb_behavior_once/dt=other: M1_***_2026123110191775g0bd2jhioj1_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\t\tStreamLineWrite2: 289883554 (min: 2089444, max: 3923120, avg: 3814257)\nR2_1_***_2026123110191775g0bd2jhioj1_SQL_0_0_0_job_0:\n\tWorker Count:17\n\tInput Records:\n\t\tStreamLineRead1: 723268134 (min: 26091154, max: 98654643, avg: 42545184)\n\tOutput Records:\n\t\tTableSink1: 0 (min: 0, max: 37752281, avg: 42545184)\nR3_1_***_2026123110191775g0bd2jhioj1_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead2: 289883554 (min: 11580250, max: 11622285, avg: 11595342)\n\tOutput Records:\n\t\tStreamLineWrite3: 113053164 (min: 4517443, max: 4526821, avg: 4522126)\nR4_3_***_2026123110191775g0bd2jhioj1_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead3: 113053164 (min: 901257, max: 23033791, avg: 9421097)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 4621827, avg: 9421097)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 17,
+     "most_rows": 98654643,
+     "average_rows": 42545184
+    },
+    "R3_1": {
+     "machines": 25,
+     "most_rows": 11622285,
+     "average_rows": 11595342
+    },
+    "R4_3": {
+     "machines": 12,
+     "most_rows": 23033791,
+     "average_rows": 9421097
+    }
+   },
+   "sizes": {
+    "ods_tb_behavior_once": 3.0619,
+    "dws_tb_user_cate_day_once": 0.3412
+   }
+  },
+  "两张表和分开写的一样": {
+   "log": true,
+   "pairs": {
+    "rows": 113053164,
+    "different": 0
+   }
+  },
+  "as_they_come": {
+   "name": "as_they_come",
+   "seconds": 48.0,
+   "waited": 250.8,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {},
+   "priced": true,
+   "cpu": 162631,
+   "memory": 2164336,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.try_log_as_they_come/dt=2017-04-22: \t***.default.try_log_as_they_come/dt=2017-04-23: \t***.default.try_log_as_they_come/dt=2017-04-24: \t***.default.try_log_as_they_come/dt=2017-04-25: \t***.default.try_log_as_they_come/dt=2017-04-26: \t***.default.try_log_as_they_come/dt=2017-04-27: \t***.default.try_log_as_they_come/dt=2017-04-28: \t***.default.try_log_as_they_come/dt=2017-04-29: \t***.default.try_log_as_they_come/dt=2017-04-30: \t***.default.try_log_as_they_come/dt=2017-05-01: \t***.default.try_log_as_they_come/dt=2017-05-02: \t***.default.try_log_as_they_come/dt=2017-05-03: \t***.default.try_log_as_they_come/dt=2017-05-04: \t***.default.try_log_as_they_come/dt=2017-05-05: \t***.default.try_log_as_they_come/dt=2017-05-06: \t***.default.try_log_as_they_come/dt=2017-05-07: \t***.default.try_log_as_they_come/dt=2017-05-08: \t***.default.try_log_as_they_come/dt=2017-05-09: \t***.default.try_log_as_they_come/dt=2017-05-10: \t***.default.try_log_as_they_come/dt=2017-05-11: \t***.default.try_log_as_they_come/dt=2017-05-12: \t***.default.try_log_as_they_come/dt=2017-05-13: \t***.default.try_log_as_they_come/dt=other: M1_***_20261231102630594ghoduj4cl8h_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 406665017 (min: 969745, max: 9539226, avg: 5350855)\n\t\tTableSink1: 0 (min: 0, max: 5217076, avg: 4165830)\nR2_1_***_20261231102630594ghoduj4cl8h_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead1: 406665017 (min: 8656029, max: 29456101, avg: 16266600)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 7161755, avg: 16266600)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 25,
+     "most_rows": 29456101,
+     "average_rows": 16266600
+    }
+   },
+   "sizes": {
+    "try_log_as_they_come": 4.8266
+   }
+  },
+  "as_they_come_own": {
+   "name": "as_they_come_own",
+   "seconds": 34.0,
+   "waited": 36.6,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {
+    "odps.sql.reshuffle.dynamicpt": "false"
+   },
+   "priced": true,
+   "cpu": 155276,
+   "memory": 1590035,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.try_log_as_they_come_own/dt=2017-04-22: \t***.default.try_log_as_they_come_own/dt=2017-04-23: \t***.default.try_log_as_they_come_own/dt=2017-04-24: \t***.default.try_log_as_they_come_own/dt=2017-04-25: \t***.default.try_log_as_they_come_own/dt=2017-04-26: \t***.default.try_log_as_they_come_own/dt=2017-04-27: \t***.default.try_log_as_they_come_own/dt=2017-04-28: \t***.default.try_log_as_they_come_own/dt=2017-04-29: \t***.default.try_log_as_they_come_own/dt=2017-04-30: \t***.default.try_log_as_they_come_own/dt=2017-05-01: \t***.default.try_log_as_they_come_own/dt=2017-05-02: \t***.default.try_log_as_they_come_own/dt=2017-05-03: \t***.default.try_log_as_they_come_own/dt=2017-05-04: \t***.default.try_log_as_they_come_own/dt=2017-05-05: \t***.default.try_log_as_they_come_own/dt=2017-05-06: \t***.default.try_log_as_they_come_own/dt=2017-05-07: \t***.default.try_log_as_they_come_own/dt=2017-05-08: \t***.default.try_log_as_they_come_own/dt=2017-05-09: \t***.default.try_log_as_they_come_own/dt=2017-05-10: \t***.default.try_log_as_they_come_own/dt=2017-05-11: \t***.default.try_log_as_they_come_own/dt=2017-05-12: \t***.default.try_log_as_they_come_own/dt=2017-05-13: \t***.default.try_log_as_they_come_own/dt=other: M1_***_20261231103047613gs87gs7rnrf_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tTableSink1: 0 (min: 0, max: 7727150, avg: 9516685)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    }
+   },
+   "sizes": {
+    "try_log_as_they_come_own": 3.9049
+   }
+  },
+  "user_time": {
+   "name": "user_time",
+   "seconds": 94.0,
+   "waited": 171.4,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {
+    "odps.sql.reshuffle.dynamicpt": "false"
+   },
+   "priced": true,
+   "cpu": 125049,
+   "memory": 1846472,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.try_log_user_time/dt=2017-04-22: \t***.default.try_log_user_time/dt=2017-04-23: \t***.default.try_log_user_time/dt=2017-04-24: \t***.default.try_log_user_time/dt=2017-04-25: \t***.default.try_log_user_time/dt=2017-04-26: \t***.default.try_log_user_time/dt=2017-04-27: \t***.default.try_log_user_time/dt=2017-04-28: \t***.default.try_log_user_time/dt=2017-04-29: \t***.default.try_log_user_time/dt=2017-04-30: \t***.default.try_log_user_time/dt=2017-05-01: \t***.default.try_log_user_time/dt=2017-05-02: \t***.default.try_log_user_time/dt=2017-05-03: \t***.default.try_log_user_time/dt=2017-05-04: \t***.default.try_log_user_time/dt=2017-05-05: \t***.default.try_log_user_time/dt=2017-05-06: \t***.default.try_log_user_time/dt=2017-05-07: \t***.default.try_log_user_time/dt=2017-05-08: \t***.default.try_log_user_time/dt=2017-05-09: \t***.default.try_log_user_time/dt=2017-05-10: \t***.default.try_log_user_time/dt=2017-05-11: \t***.default.try_log_user_time/dt=2017-05-12: \t***.default.try_log_user_time/dt=2017-05-13: \t***.default.try_log_user_time/dt=other: M1_***_20261231103146159gzjwy1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\nR2_1_***_20261231103146159gzjwy1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:17\n\tInput Records:\n\t\tStreamLineRead1: 723268134 (min: 26091154, max: 98654643, avg: 42545184)\n\tOutput Records:\n\t\tTableSink1: 0 (min: 0, max: 37752281, avg: 42545184)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 17,
+     "most_rows": 98654643,
+     "average_rows": 42545184
+    }
+   },
+   "sizes": {
+    "try_log_user_time": 3.258
+   }
+  },
+  "user_category": {
+   "name": "user_category",
+   "seconds": 131.0,
+   "waited": 132.9,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {
+    "odps.sql.reshuffle.dynamicpt": "false"
+   },
+   "priced": true,
+   "cpu": 154348,
+   "memory": 2338372,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.try_log_user_category/dt=2017-04-22: \t***.default.try_log_user_category/dt=2017-04-23: \t***.default.try_log_user_category/dt=2017-04-24: \t***.default.try_log_user_category/dt=2017-04-25: \t***.default.try_log_user_category/dt=2017-04-26: \t***.default.try_log_user_category/dt=2017-04-27: \t***.default.try_log_user_category/dt=2017-04-28: \t***.default.try_log_user_category/dt=2017-04-29: \t***.default.try_log_user_category/dt=2017-04-30: \t***.default.try_log_user_category/dt=2017-05-01: \t***.default.try_log_user_category/dt=2017-05-02: \t***.default.try_log_user_category/dt=2017-05-03: \t***.default.try_log_user_category/dt=2017-05-04: \t***.default.try_log_user_category/dt=2017-05-05: \t***.default.try_log_user_category/dt=2017-05-06: \t***.default.try_log_user_category/dt=2017-05-07: \t***.default.try_log_user_category/dt=2017-05-08: \t***.default.try_log_user_category/dt=2017-05-09: \t***.default.try_log_user_category/dt=2017-05-10: \t***.default.try_log_user_category/dt=2017-05-11: \t***.default.try_log_user_category/dt=2017-05-12: \t***.default.try_log_user_category/dt=2017-05-13: \t***.default.try_log_user_category/dt=other: M1_***_2026123110344591gu9ntseey5_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\nR2_1_***_2026123110344591gu9ntseey5_SQL_0_0_0_job_0:\n\tWorker Count:17\n\tInput Records:\n\t\tStreamLineRead1: 723268134 (min: 26091154, max: 98654643, avg: 42545184)\n\tOutput Records:\n\t\tTableSink1: 0 (min: 0, max: 37752281, avg: 42545184)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 17,
+     "most_rows": 98654643,
+     "average_rows": 42545184
+    }
+   },
+   "sizes": {
+    "try_log_user_category": 3.062
+   }
+  },
+  "category_user": {
+   "name": "category_user",
+   "seconds": 89.0,
+   "waited": 218.1,
+   "gb": 3.6722,
+   "complexity": 1.0,
+   "billed": 3.6722,
+   "hints": {
+    "odps.sql.reshuffle.dynamicpt": "false"
+   },
+   "priced": true,
+   "cpu": 151996,
+   "memory": 2131266,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.try_log_category_user/dt=2017-04-22: \t***.default.try_log_category_user/dt=2017-04-23: \t***.default.try_log_category_user/dt=2017-04-24: \t***.default.try_log_category_user/dt=2017-04-25: \t***.default.try_log_category_user/dt=2017-04-26: \t***.default.try_log_category_user/dt=2017-04-27: \t***.default.try_log_category_user/dt=2017-04-28: \t***.default.try_log_category_user/dt=2017-04-29: \t***.default.try_log_category_user/dt=2017-04-30: \t***.default.try_log_category_user/dt=2017-05-01: \t***.default.try_log_category_user/dt=2017-05-02: \t***.default.try_log_category_user/dt=2017-05-03: \t***.default.try_log_category_user/dt=2017-05-04: \t***.default.try_log_category_user/dt=2017-05-05: \t***.default.try_log_category_user/dt=2017-05-06: \t***.default.try_log_category_user/dt=2017-05-07: \t***.default.try_log_category_user/dt=2017-05-08: \t***.default.try_log_category_user/dt=2017-05-09: \t***.default.try_log_category_user/dt=2017-05-10: \t***.default.try_log_category_user/dt=2017-05-11: \t***.default.try_log_category_user/dt=2017-05-12: \t***.default.try_log_category_user/dt=2017-05-13: \t***.default.try_log_category_user/dt=other: M1_***_20261231103707888gnsyy1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\nR2_1_***_20261231103707888gnsyy1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:17\n\tInput Records:\n\t\tStreamLineRead1: 723268134 (min: 26091154, max: 98654643, avg: 42545184)\n\tOutput Records:\n\t\tTableSink1: 0 (min: 0, max: 37752281, avg: 42545184)\n",
+   "stages": {
+    "M1": {
+     "machines": 76,
+     "most_rows": 9653478,
+     "average_rows": 9516685
+    },
+    "R2_1": {
+     "machines": 17,
+     "most_rows": 98654643,
+     "average_rows": 42545184
+    }
+   },
+   "sizes": {
+    "try_log_category_user": 2.8457
+   }
+  },
+  "plain": {
+   "name": "plain",
+   "seconds": 16.0,
+   "waited": 18.3,
+   "gb": 3.6919,
+   "complexity": 1.5,
+   "billed": 5.5378,
+   "hints": {},
+   "priced": true,
+   "cpu": 20645,
+   "memory": 292968,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_plain: M1_***_20261231104123950gb23mvw94385_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 16017803, max: 22432190, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 340139515 (min: 8338945, max: 9689554, avg: 8951039)\nR2_1_***_20261231104123950gb23mvw94385_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 340139515 (min: 16592907, max: 47205270, avg: 28344959)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 1027, max: 1148, avg: 1080)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 22432190,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 47205270,
+     "average_rows": 28344959
+    }
+   },
+   "sizes": {}
+  },
+  "switch": {
+   "name": "switch",
+   "seconds": 24.0,
+   "waited": 25.9,
+   "gb": 3.6919,
+   "complexity": 1.5,
+   "billed": 5.5378,
+   "hints": {
+    "odps.sql.groupby.skewindata": "true"
+   },
+   "priced": true,
+   "cpu": 45206,
+   "memory": 746948,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_switch: M1_***_20261231104146949gwoayeu42q1_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 15728659, max: 21903040, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 358488202 (min: 8480213, max: 10480783, avg: 9433900)\nR2_1_***_20261231104146949gwoayeu42q1_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 358488202 (min: 29782503, max: 29947980, avg: 29874016)\n\tOutput Records:\n\t\tStreamLineWrite2: 133921 (min: 11132, max: 11194, avg: 11160)\nR3_2_***_20261231104146949gwoayeu42q1_SQL_0_0_0_job_0:\n\tWorker Count:6\n\tInput Records:\n\t\tStreamLineRead2: 133921 (min: 21903, max: 22610, avg: 22320)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 2113, max: 2194, avg: 2161)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 21903040,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 29947980,
+     "average_rows": 29874016
+    },
+    "R3_2": {
+     "machines": 6,
+     "most_rows": 22610,
+     "average_rows": 22320
+    }
+   },
+   "sizes": {}
+  },
+  "two_steps": {
+   "name": "two_steps",
+   "seconds": 21.0,
+   "waited": 22.0,
+   "gb": 3.6919,
+   "complexity": 1.0,
+   "billed": 3.6919,
+   "hints": {},
+   "priced": true,
+   "cpu": 35417,
+   "memory": 619366,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_two_steps: M1_***_20261231104216480gmll11g9tgf_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 16183382, max: 22911360, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 334509526 (min: 8035382, max: 9826356, avg: 8802882)\nR2_1_***_20261231104216480gmll11g9tgf_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 334509526 (min: 27832969, max: 27899189, avg: 27875793)\n\tOutput Records:\n\t\tStreamLineWrite2: 132021 (min: 10954, max: 11041, avg: 11001)\nR3_2_***_20261231104216480gmll11g9tgf_SQL_0_0_0_job_0:\n\tWorker Count:6\n\tInput Records:\n\t\tStreamLineRead2: 132021 (min: 21632, max: 22306, avg: 22003)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 2113, max: 2194, avg: 2161)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 22911360,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 27899189,
+     "average_rows": 27875793
+    },
+    "R3_2": {
+     "machines": 6,
+     "most_rows": 22306,
+     "average_rows": 22003
+    }
+   },
+   "sizes": {}
+  },
+  "plain_100": {
+   "name": "plain_100",
+   "seconds": 12.0,
+   "waited": 12.8,
+   "gb": 3.6919,
+   "complexity": 1.5,
+   "billed": 5.5378,
+   "hints": {
+    "odps.sql.reducer.instances": "100"
+   },
+   "priced": true,
+   "cpu": 15102,
+   "memory": 219234,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_plain: M1_***_20261231104246730gx81z1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 16447204, max: 23276318, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 318026556 (min: 7779990, max: 9271192, avg: 8369119)\nR2_1_***_20261231104246730gx81z1fwklj_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 318026556 (min: 15735656, max: 42915932, avg: 26502213)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 1027, max: 1148, avg: 1080)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 23276318,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 42915932,
+     "average_rows": 26502213
+    }
+   },
+   "sizes": {}
+  },
+  "switch_100": {
+   "name": "switch_100",
+   "seconds": 17.0,
+   "waited": 18.2,
+   "gb": 3.6919,
+   "complexity": 1.5,
+   "billed": 5.5378,
+   "hints": {
+    "odps.sql.groupby.skewindata": "true",
+    "odps.sql.reducer.instances": "100"
+   },
+   "priced": true,
+   "cpu": 31526,
+   "memory": 502207,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_switch: M1_***_20261231104302994ghajrk13rz6_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 16405192, max: 22102313, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 324142246 (min: 7674086, max: 9363376, avg: 8530059)\nR2_1_***_20261231104302994ghajrk13rz6_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 324142246 (min: 26977021, max: 27040665, avg: 27011853)\n\tOutput Records:\n\t\tStreamLineWrite2: 133921 (min: 11132, max: 11194, avg: 11160)\nR3_2_***_20261231104302994ghajrk13rz6_SQL_0_0_0_job_0:\n\tWorker Count:6\n\tInput Records:\n\t\tStreamLineRead2: 133921 (min: 21903, max: 22610, avg: 22320)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 2113, max: 2194, avg: 2161)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 22102313,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 27040665,
+     "average_rows": 27011853
+    },
+    "R3_2": {
+     "machines": 6,
+     "most_rows": 22610,
+     "average_rows": 22320
+    }
+   },
+   "sizes": {}
+  },
+  "two_steps_100": {
+   "name": "two_steps_100",
+   "seconds": 19.0,
+   "waited": 20.4,
+   "gb": 3.6919,
+   "complexity": 1.0,
+   "billed": 3.6919,
+   "hints": {
+    "odps.sql.reducer.instances": "100"
+   },
+   "priced": true,
+   "cpu": 33666,
+   "memory": 519716,
+   "read": 3.6919,
+   "text": "Inputs:\n\t***.default.ods_tb_behavior/dt=2017-04-22,***.default.ods_tb_behavior/dt=2017-04-23,***.default.ods_tb_behavior/dt=2017-04-24,***.default.ods_tb_behavior/dt=2017-04-25,***.default.ods_tb_behavior/dt=2017-04-26,***.default.ods_tb_behavior/dt=2017-04-27,***.default.ods_tb_behavior/dt=2017-04-28,***.default.ods_tb_behavior/dt=2017-04-29,***.default.ods_tb_behavior/dt=2017-04-30,***.default.ods_tb_behavior/dt=2017-05-01,***.default.ods_tb_behavior/dt=2017-05-02,***.default.ods_tb_behavior/dt=2017-05-03,***.default.ods_tb_behavior/dt=2017-05-04,***.default.ods_tb_behavior/dt=2017-05-05,***.default.ods_tb_behavior/dt=2017-05-06,***.default.ods_tb_behavior/dt=2017-05-07,***.default.ods_tb_behavior/dt=2017-05-08,***.default.ods_tb_behavior/dt=2017-05-09,***.default.ods_tb_behavior/dt=2017-05-10,***.default.ods_tb_behavior/dt=2017-05-11,***.default.ods_tb_behavior/dt=2017-05-12,***.default.ods_tb_behavior/dt=2017-05-13: Outputs:\n\t***.default.cmp_people_two_steps: M1_***_20261231104324336g4v3mvw94385_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tTableScan1: 723113323 (min: 16182235, max: 22432190, avg: 19029297)\n\tOutput Records:\n\t\tStreamLineWrite1: 312532445 (min: 7412792, max: 8924001, avg: 8224538)\nR2_1_***_20261231104324336g4v3mvw94385_SQL_0_0_0_job_0:\n\tWorker Count:12\n\tInput Records:\n\t\tStreamLineRead1: 312532445 (min: 26003978, max: 26068266, avg: 26044370)\n\tOutput Records:\n\t\tStreamLineWrite2: 132021 (min: 10954, max: 11041, avg: 11001)\nR3_2_***_20261231104324336g4v3mvw94385_SQL_0_0_0_job_0:\n\tWorker Count:6\n\tInput Records:\n\t\tStreamLineRead2: 132021 (min: 21632, max: 22306, avg: 22003)\n\tOutput Records:\n\t\tTableSink1: 12968 (min: 2113, max: 2194, avg: 2161)\n",
+   "stages": {
+    "M1": {
+     "machines": 38,
+     "most_rows": 22432190,
+     "average_rows": 19029297
+    },
+    "R2_1": {
+     "machines": 12,
+     "most_rows": 26068266,
+     "average_rows": 26044370
+    },
+    "R3_2": {
+     "machines": 6,
+     "most_rows": 22306,
+     "average_rows": 22003
+    }
+   },
+   "sizes": {}
+  },
+  "三种写法一样": [
+   {
+    "rows": 12968,
+    "different": 0
+   },
+   {
+    "rows": 12968,
+    "different": 0
+   }
+  ],
+  "ads_tb_segment": {
+   "name": "ads_tb_segment",
+   "seconds": 8.0,
+   "waited": 8.2,
+   "gb": 0.0615,
+   "complexity": 1.5,
+   "billed": 0.0922,
+   "hints": {},
+   "priced": true,
+   "cpu": 2397,
+   "memory": 50099,
+   "read": 0.0615,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.user_profile: \t***.default.dwd_tb_impression/dt=2017-05-06,***.default.dwd_tb_impression/dt=2017-05-07,***.default.dwd_tb_impression/dt=2017-05-08,***.default.dwd_tb_impression/dt=2017-05-09,***.default.dwd_tb_impression/dt=2017-05-10,***.default.dwd_tb_impression/dt=2017-05-11,***.default.dwd_tb_impression/dt=2017-05-12,***.default.dwd_tb_impression/dt=2017-05-13: \t***.default.dws_tb_user_day/dt=2017-04-22,***.default.dws_tb_user_day/dt=2017-04-23,***.default.dws_tb_user_day/dt=2017-04-24,***.default.dws_tb_user_day/dt=2017-04-25,***.default.dws_tb_user_day/dt=2017-04-26,***.default.dws_tb_user_day/dt=2017-04-27,***.default.dws_tb_user_day/dt=2017-04-28,***.default.dws_tb_user_day/dt=2017-04-29,***.default.dws_tb_user_day/dt=2017-04-30,***.default.dws_tb_user_day/dt=2017-05-01,***.default.dws_tb_user_day/dt=2017-05-02,***.default.dws_tb_user_day/dt=2017-05-03,***.default.dws_tb_user_day/dt=2017-05-04,***.default.dws_tb_user_day/dt=2017-05-05,***.default.dws_tb_user_day/dt=2017-05-06,***.default.dws_tb_user_day/dt=2017-05-07,***.default.dws_tb_user_day/dt=2017-05-08,***.default.dws_tb_user_day/dt=2017-05-09,***.default.dws_tb_user_day/dt=2017-05-10,***.default.dws_tb_user_day/dt=2017-05-11,***.default.dws_tb_user_day/dt=2017-05-12,***.default.dws_tb_user_day/dt=2017-05-13: Outputs:\n\t***.default.ads_tb_segment: J4_1_2_3_***_20261231104409863g6sti5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:4\n\tInput Records:\n\t\tStreamLineRead1: 3111227 (min: 776248, max: 781176, avg: 777806)\t\tStreamLineRead2: 1061769 (min: 264910, max: 266620, avg: 265442)\t\tStreamLineRead3: 16045210 (min: 4003371, max: 4029364, avg: 4011302)\n\tOutput Records:\n\t\tStreamLineWrite4: 96 (min: 24, max: 24, avg: 24)\nM1_***_20261231104409863g6sti5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tTableScan3: 16045210 (min: 16045210, max: 16045210, avg: 16045210)\n\tOutput Records:\n\t\tStreamLineWrite3: 16045210 (min: 16045210, max: 16045210, avg: 16045210)\nM2_***_20261231104409863g6sti5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tTableScan2: 1061769 (min: 1061769, max: 1061769, avg: 1061769)\n\tOutput Records:\n\t\tStreamLineWrite2: 1061769 (min: 1061769, max: 1061769, avg: 1061769)\nM3_***_20261231104409863g6sti5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:2\n\tInput Records:\n\t\tTableScan1: 26557961 (min: 13251491, max: 13306470, avg: 13278980)\n\tOutput Records:\n\t\tStreamLineWrite1: 3111227 (min: 1548405, max: 1562822, avg: 1555613)\nR5_4_***_20261231104409863g6sti5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:2\n\tInput Records:\n\t\tStreamLineRead4: 96 (min: 48, max: 48, avg: 48)\n\tOutput Records:\n\t\tTableSink1: 24 (min: 12, max: 12, avg: 12)\n",
+   "stages": {
+    "J4_1_2_3": {
+     "machines": 4,
+     "most_rows": 5077160,
+     "average_rows": 5054550
+    },
+    "M1": {
+     "machines": 1,
+     "most_rows": 16045210,
+     "average_rows": 16045210
+    },
+    "M2": {
+     "machines": 1,
+     "most_rows": 1061769,
+     "average_rows": 1061769
+    },
+    "M3": {
+     "machines": 2,
+     "most_rows": 13306470,
+     "average_rows": 13278980
+    },
+    "R5_4": {
+     "machines": 2,
+     "most_rows": 48,
+     "average_rows": 48
+    }
+   },
+   "sizes": {}
+  },
+  "old_tb_traffic_daily": {
+   "name": "old_tb_traffic_daily",
+   "seconds": 47.0,
+   "waited": 48.9,
+   "gb": 2.9377,
+   "complexity": 2.0,
+   "billed": 5.8754,
+   "hints": {},
+   "priced": true,
+   "cpu": 81734,
+   "memory": 1229812,
+   "read": 2.9377,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.old_tb_traffic_daily/dt=2017-04-22: \t***.default.old_tb_traffic_daily/dt=2017-04-23: \t***.default.old_tb_traffic_daily/dt=2017-04-24: \t***.default.old_tb_traffic_daily/dt=2017-04-25: \t***.default.old_tb_traffic_daily/dt=2017-04-26: \t***.default.old_tb_traffic_daily/dt=2017-04-27: \t***.default.old_tb_traffic_daily/dt=2017-04-28: \t***.default.old_tb_traffic_daily/dt=2017-04-29: \t***.default.old_tb_traffic_daily/dt=2017-04-30: \t***.default.old_tb_traffic_daily/dt=2017-05-01: \t***.default.old_tb_traffic_daily/dt=2017-05-02: \t***.default.old_tb_traffic_daily/dt=2017-05-03: \t***.default.old_tb_traffic_daily/dt=2017-05-04: \t***.default.old_tb_traffic_daily/dt=2017-05-05: \t***.default.old_tb_traffic_daily/dt=2017-05-06: \t***.default.old_tb_traffic_daily/dt=2017-05-07: \t***.default.old_tb_traffic_daily/dt=2017-05-08: \t***.default.old_tb_traffic_daily/dt=2017-05-09: \t***.default.old_tb_traffic_daily/dt=2017-05-10: \t***.default.old_tb_traffic_daily/dt=2017-05-11: \t***.default.old_tb_traffic_daily/dt=2017-05-12: \t***.default.old_tb_traffic_daily/dt=2017-05-13: M1_***_20261231104421451gr765ul265n_SQL_0_0_0_job_0:\n\tWorker Count:62\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 18486, max: 12144149, avg: 11665615)\n\tOutput Records:\n\t\tStreamLineWrite1: 628854617 (min: 15682, max: 10700313, avg: 10142816)\nR2_1_***_20261231104421451gr765ul265n_SQL_0_0_0_job_0:\n\tWorker Count:20\n\tInput Records:\n\t\tStreamLineRead1: 628854617 (min: 14449764, max: 57549821, avg: 31442730)\n\tOutput Records:\n\t\tStreamLineWrite2: 147018 (min: 7255, max: 7480, avg: 7350)\n\t\tTableSink1: 0 (min: 0, max: 578, avg: 4195)\nR3_2_***_20261231104421451gr765ul265n_SQL_0_0_0_job_0:\n\tWorker Count:10\n\tInput Records:\n\t\tStreamLineRead2: 147018 (min: 11566, max: 20047, avg: 14701)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 4314, avg: 14701)\n",
+   "stages": {
+    "M1": {
+     "machines": 62,
+     "most_rows": 12144149,
+     "average_rows": 11665615
+    },
+    "R2_1": {
+     "machines": 20,
+     "most_rows": 57549821,
+     "average_rows": 31442730
+    },
+    "R3_2": {
+     "machines": 10,
+     "most_rows": 20047,
+     "average_rows": 14701
+    }
+   },
+   "sizes": {}
+  },
+  "old_tb_retention": {
+   "name": "old_tb_retention",
+   "seconds": 38.0,
+   "waited": 39.7,
+   "gb": 1.4689,
+   "complexity": 2.0,
+   "billed": 2.9377,
+   "hints": {},
+   "priced": true,
+   "cpu": 92937,
+   "memory": 1470631,
+   "read": 1.4689,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.old_tb_retention/dt=2017-04-22: \t***.default.old_tb_retention/dt=2017-04-23: \t***.default.old_tb_retention/dt=2017-04-24: \t***.default.old_tb_retention/dt=2017-04-25: \t***.default.old_tb_retention/dt=2017-04-26: \t***.default.old_tb_retention/dt=2017-04-27: \t***.default.old_tb_retention/dt=2017-04-28: \t***.default.old_tb_retention/dt=2017-04-29: \t***.default.old_tb_retention/dt=2017-04-30: \t***.default.old_tb_retention/dt=2017-05-01: \t***.default.old_tb_retention/dt=2017-05-02: \t***.default.old_tb_retention/dt=2017-05-03: \t***.default.old_tb_retention/dt=2017-05-04: \t***.default.old_tb_retention/dt=2017-05-05: \t***.default.old_tb_retention/dt=2017-05-06: \t***.default.old_tb_retention/dt=2017-05-07: \t***.default.old_tb_retention/dt=2017-05-08: \t***.default.old_tb_retention/dt=2017-05-09: \t***.default.old_tb_retention/dt=2017-05-10: \t***.default.old_tb_retention/dt=2017-05-11: \t***.default.old_tb_retention/dt=2017-05-12: \t***.default.old_tb_retention/dt=2017-05-13: J3_1_2_***_20261231104514279gtvrtaoebb2_SQL_0_0_0_job_0:\n\tWorker Count:58\n\tInput Records:\n\t\tStreamLineRead1: 245465571 (min: 4203761, max: 4256967, avg: 4232165)\t\tStreamLineRead3: 15363780 (min: 263572, max: 266255, avg: 264892)\t\tStreamLineRead4: 13947929 (min: 239079, max: 241889, avg: 240481)\t\tStreamLineRead5: 11207427 (min: 192177, max: 194474, avg: 193231)\n\tOutput Records:\n\t\tStreamLineWrite6: 1276 (min: 22, max: 22, avg: 22)\nM2_***_20261231104514279gtvrtaoebb2_SQL_0_0_0_job_0:\n\tWorker Count:44\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 11586014, max: 16739910, avg: 16437912)\n\tOutput Records:\n\t\tStreamLineWrite1: 245465571 (min: 3940049, max: 5723390, avg: 5578762)\n\t\tStreamLineWrite2: 245588286 (min: 3941122, max: 5724765, avg: 5581551)\nR1_2_***_20261231104514279gtvrtaoebb2_SQL_0_0_0_job_0:\n\tWorker Count:14\n\tInput Records:\n\t\tStreamLineRead2: 245588286 (min: 17492476, max: 17588320, avg: 17542020)\n\tOutput Records:\n\t\tStreamLineWrite3: 15363780 (min: 1094532, max: 1099499, avg: 1097412)\n\t\tStreamLineWrite4: 13947929 (min: 993272, max: 998192, avg: 996280)\n\t\tStreamLineWrite5: 11207427 (min: 798538, max: 802255, avg: 800530)\nR4_3_***_20261231104514279gtvrtaoebb2_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead6: 1276 (min: 1276, max: 1276, avg: 1276)\n\tOutput Records:\n\t\tStreamLineWrite7: 14 (min: 14, max: 14, avg: 14)\n\t\tTableSink1: 0 (min: 0, max: 1, avg: 8)\nR5_4_***_20261231104514279gtvrtaoebb2_SQL_0_0_0_job_0:\n\tWorker Count:38\n\tInput Records:\n\t\tStreamLineRead7: 14 (min: 0, max: 2, avg: 0)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 1, avg: 0)\n",
+   "stages": {
+    "J3_1_2": {
+     "machines": 58,
+     "most_rows": 4959585,
+     "average_rows": 4930769
+    },
+    "M2": {
+     "machines": 44,
+     "most_rows": 16739910,
+     "average_rows": 16437912
+    },
+    "R1_2": {
+     "machines": 14,
+     "most_rows": 17588320,
+     "average_rows": 17542020
+    },
+    "R4_3": {
+     "machines": 1,
+     "most_rows": 1276,
+     "average_rows": 1276
+    },
+    "R5_4": {
+     "machines": 38,
+     "most_rows": 2,
+     "average_rows": 0
+    }
+   },
+   "sizes": {}
+  },
+  "old_tb_funnel": {
+   "name": "old_tb_funnel",
+   "seconds": 30.0,
+   "waited": 30.9,
+   "gb": 2.9377,
+   "complexity": 1.5,
+   "billed": 4.4066,
+   "hints": {},
+   "priced": true,
+   "cpu": 67502,
+   "memory": 1121284,
+   "read": 2.9377,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\n\t***.default.old_tb_funnel/dt=2017-04-22: \t***.default.old_tb_funnel/dt=2017-04-23: \t***.default.old_tb_funnel/dt=2017-04-24: \t***.default.old_tb_funnel/dt=2017-04-25: \t***.default.old_tb_funnel/dt=2017-04-26: \t***.default.old_tb_funnel/dt=2017-04-27: \t***.default.old_tb_funnel/dt=2017-04-28: \t***.default.old_tb_funnel/dt=2017-04-29: \t***.default.old_tb_funnel/dt=2017-04-30: \t***.default.old_tb_funnel/dt=2017-05-01: \t***.default.old_tb_funnel/dt=2017-05-02: \t***.default.old_tb_funnel/dt=2017-05-03: \t***.default.old_tb_funnel/dt=2017-05-04: \t***.default.old_tb_funnel/dt=2017-05-05: \t***.default.old_tb_funnel/dt=2017-05-06: J4_1_3_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:40\n\tInput Records:\n\t\tStreamLineRead2: 73346680 (min: 1827822, max: 1838952, avg: 1833667)\t\tStreamLineRead4: 23968728 (min: 597154, max: 601615, avg: 599218)\n\tOutput Records:\n\t\tStreamLineWrite5: 105093505 (min: 2605097, max: 2686610, avg: 2627337)\nM2_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:62\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 18486, max: 12144149, avg: 11665615)\n\tOutput Records:\n\t\tStreamLineWrite1: 187814468 (min: 7, max: 4891530, avg: 3029265)\n\t\tStreamLineWrite3: 31271184 (min: 711, max: 535247, avg: 504373)\nR1_2_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:20\n\tInput Records:\n\t\tStreamLineRead3: 31271184 (min: 1560160, max: 1566876, avg: 1563559)\n\tOutput Records:\n\t\tStreamLineWrite4: 23968728 (min: 1196218, max: 1200426, avg: 1198436)\nR3_2_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:20\n\tInput Records:\n\t\tStreamLineRead1: 187814468 (min: 9375519, max: 9408049, avg: 9390723)\n\tOutput Records:\n\t\tStreamLineWrite2: 73346680 (min: 3662317, max: 3670197, avg: 3667334)\nR5_4_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:26\n\tInput Records:\n\t\tStreamLineRead5: 105093505 (min: 4038035, max: 4046353, avg: 4042057)\n\tOutput Records:\n\t\tStreamLineWrite6: 2459716 (min: 94355, max: 94850, avg: 94604)\nR6_5_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:3\n\tInput Records:\n\t\tStreamLineRead6: 2459716 (min: 759199, max: 855524, avg: 819905)\n\tOutput Records:\n\t\tStreamLineWrite7: 72941 (min: 22366, max: 25524, avg: 24313)\n\t\tTableSink1: 0 (min: 0, max: 3676, avg: 27909)\nR7_6_***_20261231104558402goloc241kjg_SQL_0_0_0_job_0:\n\tWorker Count:26\n\tInput Records:\n\t\tStreamLineRead7: 72941 (min: 650, max: 6619, avg: 2805)\n\tOutput Records:\n\t\tTableSink2: 0 (min: 0, max: 3210, avg: 2805)\n",
+   "stages": {
+    "J4_1_3": {
+     "machines": 40,
+     "most_rows": 2440567,
+     "average_rows": 2432885
+    },
+    "M2": {
+     "machines": 62,
+     "most_rows": 12144149,
+     "average_rows": 11665615
+    },
+    "R1_2": {
+     "machines": 20,
+     "most_rows": 1566876,
+     "average_rows": 1563559
+    },
+    "R3_2": {
+     "machines": 20,
+     "most_rows": 9408049,
+     "average_rows": 9390723
+    },
+    "R5_4": {
+     "machines": 26,
+     "most_rows": 4046353,
+     "average_rows": 4042057
+    },
+    "R6_5": {
+     "machines": 3,
+     "most_rows": 855524,
+     "average_rows": 819905
+    },
+    "R7_6": {
+     "machines": 26,
+     "most_rows": 6619,
+     "average_rows": 2805
+    }
+   },
+   "sizes": {}
+  },
+  "old_tb_ad_daily": {
+   "name": "old_tb_ad_daily",
+   "seconds": 41.0,
+   "waited": 42.3,
+   "gb": 0.1422,
+   "complexity": 1.5,
+   "billed": 0.2133,
+   "hints": {},
+   "priced": true,
+   "cpu": 12908,
+   "memory": 233337,
+   "read": 0.1422,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.adv_ad_feature: \tbigdata_public_dataset.commerce.adv_raw_sample: Outputs:\n\t***.default.old_tb_ad_daily/dt=2017-05-06: \t***.default.old_tb_ad_daily/dt=2017-05-07: \t***.default.old_tb_ad_daily/dt=2017-05-08: \t***.default.old_tb_ad_daily/dt=2017-05-09: \t***.default.old_tb_ad_daily/dt=2017-05-10: \t***.default.old_tb_ad_daily/dt=2017-05-11: \t***.default.old_tb_ad_daily/dt=2017-05-12: \t***.default.old_tb_ad_daily/dt=2017-05-13: M1_***_20261231104632253gvjcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tTableScan2: 846811 (min: 846811, max: 846811, avg: 846811)\n\tOutput Records:\n\t\tStreamLineWrite1: 846811 (min: 846811, max: 846811, avg: 846811)\nM2_1_***_20261231104632253gvjcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:4\n\tInput Records:\n\t\tStreamLineRead1: 3387244 (min: 846811, max: 846811, avg: 846811)\t\tTableScan1: 26557961 (min: 2851069, max: 7902298, avg: 6639490)\n\tOutput Records:\n\t\tStreamLineWrite2: 53108469 (min: 5701345, max: 15802568, avg: 13277117)\nR3_2_***_20261231104632253gvjcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:2\n\tInput Records:\n\t\tStreamLineRead2: 53108469 (min: 25489537, max: 27618932, avg: 26554234)\n\tOutput Records:\n\t\tStreamLineWrite3: 0 (min: 0, max: 0, avg: 0)\n\t\tTableSink1: 0 (min: 0, max: 5217, avg: 40714)\nR4_3_***_20261231104632253gvjcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead3: 0 (min: 0, max: 0, avg: 0)\n\tOutput Records:\n",
+   "stages": {
+    "M1": {
+     "machines": 1,
+     "most_rows": 846811,
+     "average_rows": 846811
+    },
+    "M2_1": {
+     "machines": 4,
+     "most_rows": 8749109,
+     "average_rows": 7486301
+    },
+    "R3_2": {
+     "machines": 2,
+     "most_rows": 27618932,
+     "average_rows": 26554234
+    },
+    "R4_3": {
+     "machines": 1,
+     "most_rows": 0,
+     "average_rows": 0
+    }
+   },
+   "sizes": {}
+  },
+  "old_tb_segment": {
+   "name": "old_tb_segment",
+   "seconds": 26.0,
+   "waited": 27.3,
+   "gb": 2.3184,
+   "complexity": 2.0,
+   "billed": 4.6369,
+   "hints": {},
+   "priced": true,
+   "cpu": 67531,
+   "memory": 1192871,
+   "read": 2.3184,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.adv_raw_sample: \tbigdata_public_dataset.commerce.behavior_log: \tbigdata_public_dataset.commerce.user_profile: Outputs:\n\t***.default.old_tb_segment: J4_1_2_3_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:54\n\tInput Records:\n\t\tStreamLineRead1: 26557961 (min: 474649, max: 509948, avg: 491814)\t\tStreamLineRead2: 1061769 (min: 19352, max: 19943, avg: 19662)\t\tStreamLineRead3: 244012674 (min: 4434242, max: 4608407, avg: 4518753)\n\tOutput Records:\n\t\tStreamLineWrite4: 26557961 (min: 474649, max: 509948, avg: 491814)\nM1_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:50\n\tInput Records:\n\t\tTableScan3: 723268134 (min: 5335102, max: 14826442, avg: 14465362)\n\tOutput Records:\n\t\tStreamLineWrite3: 244012674 (min: 1809511, max: 5036948, avg: 4880253)\nM2_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tTableScan2: 1061769 (min: 1061769, max: 1061769, avg: 1061769)\n\tOutput Records:\n\t\tStreamLineWrite2: 1061769 (min: 1061769, max: 1061769, avg: 1061769)\nM3_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:3\n\tInput Records:\n\t\tTableScan1: 26557961 (min: 3184543, max: 11686709, avg: 8852653)\n\tOutput Records:\n\t\tStreamLineWrite1: 26557961 (min: 3184543, max: 11686709, avg: 8852653)\nR5_4_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:14\n\tInput Records:\n\t\tStreamLineRead4: 26557961 (min: 973530, max: 1998103, avg: 1896997)\n\tOutput Records:\n\t\tStreamLineWrite5: 5708899 (min: 209960, max: 424767, avg: 407778)\nR6_5_***_20261231104719278g1vcnrfuixx1_SQL_0_0_0_job_0:\n\tWorker Count:4\n\tInput Records:\n\t\tStreamLineRead5: 5708899 (min: 845528, max: 1881969, avg: 1427224)\n\tOutput Records:\n\t\tTableSink1: 24 (min: 2, max: 11, avg: 6)\n",
+   "stages": {
+    "J4_1_2_3": {
+     "machines": 54,
+     "most_rows": 5138298,
+     "average_rows": 5030229
+    },
+    "M1": {
+     "machines": 50,
+     "most_rows": 14826442,
+     "average_rows": 14465362
+    },
+    "M2": {
+     "machines": 1,
+     "most_rows": 1061769,
+     "average_rows": 1061769
+    },
+    "M3": {
+     "machines": 3,
+     "most_rows": 11686709,
+     "average_rows": 8852653
+    },
+    "R5_4": {
+     "machines": 14,
+     "most_rows": 1998103,
+     "average_rows": 1896997
+    },
+    "R6_5": {
+     "machines": 4,
+     "most_rows": 1881969,
+     "average_rows": 1427224
+    }
+   },
+   "sizes": {}
+  },
+  "报表一样": {
+   "ads_tb_traffic_daily": {
+    "rows": 230935,
+    "different": 0
+   },
+   "ads_tb_retention": {
+    "rows": 22,
+    "different": 0
+   },
+   "ads_tb_funnel": {
+    "rows": 156670,
+    "different": 0
+   },
+   "ads_tb_ad_daily": {
+    "rows": 81429,
+    "different": 0
+   },
+   "ads_tb_segment": {
+    "rows": 24,
+    "different": 0
+   }
+  }
+ },
+ "errors": {},
+ "billed": 122.7791
+}
