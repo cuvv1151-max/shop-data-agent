@@ -7,7 +7,7 @@
   "users": 10640
  },
  "users": 11366,
- "local_seconds": 14.7,
+ "local_seconds": 12.9,
  "reports": {
   "ads_tb_traffic_daily": {
    "rows": 93896,
@@ -35,5 +35,5 @@
    "examples": []
   }
  },
- "billed": 0.095
+ "billed": 0.065
 }
