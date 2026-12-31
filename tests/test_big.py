@@ -465,6 +465,40 @@ def test_the_second_business_uses_the_same_program(built, tmp_path):
     con.close()
 
 
+def test_the_documents_of_the_second_business(built, tmp_path):
+    """Every entry names tables and columns that exist, and its queries run. Whether they hold is a question for the real reports."""
+    from shop import docs
+    entries, columns = docs.read(business.TAOBAO.knowledge), business.queries().columns
+    assert len(entries) > 30 and {"rule.not_available", "rule.date_range"} <= {e.id for e in entries}
+    for e in entries:
+        for table, _, column in (s.partition(".") for s in e.sources):
+            assert table in columns and (not column or column in columns[table]), e.id
+        for id in __import__("re").findall(r"\b(?:metric|table|rule|change|runbook|event)\.\w+", e.text):
+            assert id in {x.id for x in entries}, (e.id, id)
+    reports.fetch(built, tmp_path/"files", QUIET)
+    with duckdb.connect(str(reports.load(tmp_path/"files", tmp_path/"taobao.duckdb")), read_only=True) as con:
+        assert docs.contradicted(con, business.TAOBAO.knowledge) == {"rule.top_categories": ["和数据不符"]}          # the made-up log has only 60 categories
+
+
+def test_the_questions_of_the_second_business(built, tmp_path):
+    from eval import score, taobao_make
+    from fake import Clerk
+    from shop import docs, tools
+    reports.fetch(built, tmp_path/"files", QUIET)
+    taobao_make.main(tmp_path, tmp_path/"files", reports.load(tmp_path/"files", tmp_path/"taobao.duckdb"))
+    asked = [json.loads(line) for name in ("taobao_dev", "taobao_test") for line in (tmp_path/f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(asked) == 40 == len({q["question"] for q in asked}) == len({q["id"] for q in asked}) and not any("{" in q["question"] for q in asked)
+    known = {e.id for e in docs.read(business.TAOBAO.knowledge)} | {"get_lineage", "check_quality"}
+    for q in asked:
+        assert q["docs"] and set(q["docs"]) <= known, q["id"]
+        assert set((q["causes"] or {}).get("need", [])) <= set(tools.CAUSES) and q["kind"] in score.KINDS
+        assert score.judge(q, dict(Clerk.gold(q), answer="……", evidence=q["docs"][:1])) == dict(right=True, parts=score.judge(q, dict(Clerk.gold(q), evidence=[]))["parts"], sourced=True), q["id"]
+        silent = dict(status="answered", value="", causes=[], tables=[], evidence=[])
+        assert not score.judge(q, silent)["right"], q["id"]
+    tables = {q["id"]: set(q["tables"]) for q in asked if q["tables"]}
+    assert tables == {"p08": {"ads_tb_segment"}, "q16": {"ads_tb_funnel"}, "q24": {"ads_tb_ad_daily"}, "q25": {"ads_tb_traffic_daily", "ads_tb_retention", "ads_tb_segment"}}
+
+
 def test_the_first_evening(tmp_path, monkeypatch):
     odps = Odps()
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)

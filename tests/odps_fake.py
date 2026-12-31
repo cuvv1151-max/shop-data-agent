@@ -21,6 +21,7 @@ def tables(con):
     con.execute(f"""create table adv_raw_sample as select cast(floor(random() * 900) as bigint) as user_id, cast({START} + 14 * 86400 + floor(random() * 8 * 86400) as bigint) as time_stamp,
         cast(floor(random() * 500) as bigint) as adgroup_id, case when random() < 0.6 then '430548_1007' else '430539_1007' end as pid, 0 as clk, 1 as nonclk from range(6000)""")
     con.execute("update adv_raw_sample set clk = 1, nonclk = 0 where random() < 0.05")
+    con.execute("update behavior_log set cate = 6261 where cate = 0")               # the busiest category goes by its real number
     con.execute("""create table adv_ad_feature as select range as adgroup_id, cast(floor(random() * 60) as bigint) as cate_id, range // 5 as campaign_id, range // 20 as customer,
         case when random() < 0.3 then null else cast(floor(random() * 300) as bigint) end as brand, round(random() * 500, 2) as price from range(490)""")
     con.execute("""create table user_profile as select range as userid, cast(floor(random() * 97) as bigint) as cms_segid, cast(floor(random() * 13) as bigint) as cms_group_id,
