@@ -7,10 +7,10 @@ import statistics
 from pathlib import Path
 
 from big.build import REPORTS, old
+from big.compare import WAYS
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT/"big"/"runs"
-WAYS = {"day": ("raw", "partition"), "merge": ("direct", "shared"), "skew": ("plain", "switch", "two_steps"), "again": ("all", "new_day")}
 
 
 def uneven(stages):
@@ -18,20 +18,23 @@ def uneven(stages):
     return max((s["most_rows"]/s["average_rows"] for s in stages.values() if s.get("machines", 0) > 1 and s.get("average_rows", 0)*s["machines"] >= 1e6), default=1.)
 
 
-def way(runs, comparison, name):
-    """One way of writing over its rounds: billed gigabytes, seconds on the machines, and what each statement contributed."""
-    mine = [r for r in runs if (r["comparison"], r["way"]) == (comparison, name)]
+def way(runs, names):
+    """One way of writing over the rounds: billed gigabytes, seconds and processor time on the machines, and what each statement contributed."""
+    mine = [r for r in runs if r["name"] in names]
     rounds = sorted({r["round"] for r in mine})
+    if any(sorted(r["name"] for r in mine if r["round"] == k) != sorted(names) for k in rounds):
+        raise ValueError(f"not every statement ran in every round: {names}")
     total = lambda key: [round(sum(r[key] or 0 for r in mine if r["round"] == k), 4) for k in rounds]
     billed, seconds = total("billed"), total("seconds")
-    parts = {n: round(statistics.median(r["billed"] for r in mine if r["name"] == n), 4) for n in dict.fromkeys(r["name"] for r in mine)}
-    return dict(rounds=len(rounds), statements=len(parts), billed=statistics.median(billed), billed_every_time=billed, read=statistics.median(total("gb")),
-                seconds=statistics.median(seconds), seconds_every_time=seconds, uneven=round(statistics.median(max(uneven(r["stages"]) for r in mine if r["round"] == k) for k in rounds), 2),
-                parts=parts)
+    parts = {n: {key: round(statistics.median(r[key] or 0 for r in mine if r["name"] == n), 4) for key in ("billed", "seconds")} for n in names}
+    return dict(rounds=len(rounds), billed=statistics.median(billed), billed_every_time=billed, read=statistics.median(total("gb")),
+                seconds=statistics.median(seconds), seconds_every_time=seconds, processor_seconds=round(statistics.median(total("cpu"))/100),
+                uneven=round(statistics.median(max(uneven(r["stages"]) for r in mine if r["round"] == k) for k in rounds), 2),
+                machines=round(statistics.median(max((s.get("machines", 0) for r in mine if r["round"] == k for s in r["stages"].values()), default=0) for k in rounds)), parts=parts)
 
 
 def results(compare, rows, sample):
-    out = {c: {w: way(compare["runs"], c, w) for w in ways} for c, ways in WAYS.items()}
+    out = {c: {w: way(compare["runs"], names) for w, names in ways.items()} for c, ways in WAYS.items()}
     out["merge"]["good_sql_unshared"] = round(sum(p["gb"]*p["complexity"] for p in compare["straight"].values()), 4)          # priced, not run
     same = {name: d["different"] == 0 and d["rows"] > 0 for name, d in compare["same"].items()}
     share = lambda c, small, big: out[c][small]["billed"]/out[c][big]["billed"]
@@ -56,7 +59,7 @@ def main():
     for comparison, ways in WAYS.items():
         for name in ways:
             w = out["comparisons"][comparison][name]
-            print(f"{comparison:7}{name:11}{w['billed']:8.2f} GB  {w['seconds']:6.0f} 秒（{min(w['seconds_every_time']):.0f} 到 {max(w['seconds_every_time']):.0f}）  最忙的机器是平均的 {w['uneven']:.1f} 倍")
+            print(f"{comparison:9}{name:15}{w['billed']:8.2f} GB  {w['seconds']:6.0f} 秒（{min(w['seconds_every_time']):.0f} 到 {max(w['seconds_every_time']):.0f}）  最忙的机器是平均的 {w['uneven']:.1f} 倍")
     print("\n".join(f"{name}：{c['value']}，{'达到' if c['met'] else '没达到'}" for name, c in out["criteria"].items()))
 
 

@@ -290,9 +290,7 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
     assert out["steps"]["换了写法也一样"]["log"] is True and out["steps"]["换了写法也一样"]["pairs"]["different"] == 0
     ways = [(sql, hints) for sql, hints in odps.asked if "insert overwrite table ods_tb_behavior_once" in sql]
     assert [(sql.count("distribute by"), "sort by dt, uid, cate, brand, ts" in sql) for sql, _ in ways] == [(2, False), (2, False), (0, False), (2, True)]
-    assert [h.get("odps.stage.reducer.num") for sql, h in odps.asked if re.search(r"insert overwrite table (ads_tb_funnel|cmp_people_plain) ?", sql)] == [None, None, None, None, "10", "100"]
-    with pytest.raises(ValueError):
-        tune.rearranged("select 1", "", "")
+    assert [h.get("odps.stage.reducer.num") for sql, h in odps.asked if re.search(r"insert overwrite table (ads_tb_funnel|cmp_people_plain) ?", sql)] == ["10", None, None, None, "10", "100"]
     asked = {sql: hints for sql, hints in odps.asked if "insert" in sql}
     sorted_by = lambda name: next(sql for sql in asked if f"table try_log_{name} " in sql)
     assert sorted_by("user_category").endswith("sort by uid, cate, brand, ts") and "distribute" not in sorted_by("as_they_come")
@@ -371,32 +369,73 @@ def test_the_sample_is_counted_again_by_another_program(odps, job, tmp_path, mon
     assert [w["key"] for w in wrong] == [("2017-04-30", "全部")]
 
 
-def test_the_comparisons(job, tmp_path):
+def test_the_comparisons(job, tmp_path, monkeypatch):
     odps = Odps()
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     out = compare.compare(cloud, job, tmp_path/"compare.json", QUIET)
-    steps = {(r["comparison"], r["way"]) for r in out["runs"]}
-    assert len(steps) == 9 and len(out["runs"]) == compare.ROUNDS*(1+1+5+9+1+1+1+8+8)
-    assert all(d["different"] == 0 and d["rows"] for d in out["same"].values()) and len(out["same"]) == 13
-    switch = [hints for sql, hints in odps.asked if "cmp_people_switch" in sql and "insert" in sql]
-    assert len(switch) == 3 and all(h["odps.sql.groupby.skewindata"] == "true" for h in switch)
-    firsts = [next(r["way"] for r in out["runs"] if r["comparison"] == "skew" and r["round"] == i) for i in range(3)]
-    assert len(set(firsts)) == 3                                    # every way is once the first of its round
+    names = [name for its in compare.blocks(job).values() for name, _, _ in its]
+    assert len(names) == len(set(names)) == 32 and len(out["runs"]) == 3*32 and out["errors"] == {}
+    assert {n for ways in compare.WAYS.values() for its in ways.values() for n in its} == set(names)
+    assert all(d["different"] == 0 and d["rows"] for d in out["same"].values()) and len(out["same"]) == 5+5+2+1+3
+    ran = {name: next(hints for r in out["runs"] if r["name"] == name for hints in [r["hints"]]) for name in names}
+    assert ran["by_day"] == ran[b.ONCE] == b.OWN and ran["ads_tb_funnel as given"] == {} == ran["ads_tb_funnel_day"] and ran["ads_tb_funnel"]["odps.stage.reducer.num"] == "10"
+    assert ran["cmp_people_switch_100"] == {"odps.stage.reducer.num": "100", "odps.sql.groupby.skewindata": "true"}
+    assert len({next(r["name"] for r in out["runs"] if r["round"] == k) for k in range(3)}) == 3        # each round starts with another block
+    by_day = [sql for sql, _ in odps.asked if "insert overwrite table ods_tb_behavior_try" in sql]
+    assert by_day and all("distribute by dt\nsort by uid, cate, brand, ts" in sql and "distribute by dt, act\nsort by uid, cate" in sql for sql in by_day)
+    left = {t for t, in odps.con.execute("select table_name from information_schema.tables where table_catalog = 'memory'").fetchall()}
+    assert "ods_tb_behavior" in left and not any(t.endswith("_try") for t in left)
+
     from report import big
     good = big.results(out, dict(log=dict(raw=5, landed=5, other=1)), {t: dict(rows=3, different=0) for t in b.REPORTS})
-    paid = lambda comparison, way: sum(r["billed"] for r in out["runs"] if (r["comparison"], r["way"], r["round"]) == (comparison, way, 1))
-    assert good["comparisons"]["merge"]["direct"]["billed"] == pytest.approx(paid("merge", "direct")) and good["comparisons"]["merge"]["shared"]["statements"] == 9
+    paid = lambda comparison, way: sum(r["billed"] for r in out["runs"] if r["name"] in compare.WAYS[comparison][way] and r["round"] == 1)
+    assert good["comparisons"]["merge"]["direct"]["billed"] == pytest.approx(paid("merge", "direct")) and len(good["comparisons"]["merge"]["shared"]["parts"]) == 9
     assert good["shares"]["merged"] == pytest.approx(paid("merge", "shared")/paid("merge", "direct"), abs=1e-4)
     assert [c["met"] for c in good["criteria"].values()] == [True, True, good["shares"]["merged"] <= .5, good["shares"]["new_day"] <= .15]
-    out["same"]["old_tb_funnel = ads_tb_funnel"]["different"] = 2
-    bad = big.results(out, dict(log=dict(raw=5, landed=4, other=0)), {t: dict(rows=3, different=0) for t in b.REPORTS[1:]})
+    broken_up = json.loads(json.dumps(out))
+    broken_up["same"]["old_tb_funnel = ads_tb_funnel"]["different"] = 2
+    bad = big.results(broken_up, dict(log=dict(raw=5, landed=4, other=0)), {t: dict(rows=3, different=0) for t in b.REPORTS[1:]})
     assert [c["met"] for c in bad["criteria"].values()][:3] == [False]*3
+    with pytest.raises(ValueError, match="every statement"):
+        big.results(dict(out, runs=out["runs"][:-1]), {}, {})
     assert big.uneven(stages(SUMMARY)) == pytest.approx(29456101/16266600)
+
+    asked = len(odps.asked)
+    compare.compare(cloud, job, tmp_path/"compare.json", QUIET)             # all is there: nothing is run again
+    assert len(odps.asked) == asked+2                                       # but the copies would be dropped if they were left
     lost = json.loads((tmp_path/"compare.json").read_text(encoding="utf-8"))
-    lost["runs"] = lost["runs"][:50]
-    (tmp_path/"compare.json").write_text(json.dumps(lost), encoding="utf-8")
+    kept = lost["runs"][:50]
+    (tmp_path/"compare.json").write_text(json.dumps(dict(lost, runs=kept)), encoding="utf-8")
+    b.create(cloud, "_try", own_log=True, tables=(compare.LOG, compare.PAIRS))
     again = compare.compare(cloud, job, tmp_path/"compare.json", QUIET)     # after a break only the missing runs are made
-    assert [(r["comparison"], r["way"], r["round"], r["name"]) for r in again["runs"]] == [(r["comparison"], r["way"], r["round"], r["name"]) for r in out["runs"]]
+    assert [(r["round"], r["name"]) for r in again["runs"]] == [(r["round"], r["name"]) for r in out["runs"]] and again["runs"][:50] == kept
+
+
+def test_a_statement_that_does_not_compile_stops_the_comparisons_before_they_start(job, tmp_path, monkeypatch):
+    odps = Odps()
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    price = odps.execute_sql_cost
+
+    def picky(sql, hints=None):
+        if "odps.stage.mapper.split.size" in hints:
+            raise ValueError("ODPS-0130013: no such setting")
+        return price(sql, hints)
+    monkeypatch.setattr(odps, "execute_sql_cost", picky)
+    with pytest.raises(ValueError, match="no such setting"):
+        compare.compare(cloud, job, tmp_path/"compare.json", QUIET)
+    assert not any("insert" in sql for sql, _ in odps.asked)
+
+
+def test_nothing_has_changed_since_the_comparisons_were_locked():
+    from big import lock
+    assert lock.changed() == []
+
+
+def test_other_endings(job):
+    both = job.fill(b.text_of(b.ONCE, "sql_once"))
+    assert b.arranged(both, "", "").count("distribute by") == 0 and b.arranged(both, *compare.BY_DAY).count("sort by uid, cate") == 2
+    with pytest.raises(ValueError):
+        b.arranged(both, "")
 
 
 def test_the_official_run(job, tmp_path, monkeypatch):
@@ -410,7 +449,7 @@ def test_the_official_run(job, tmp_path, monkeypatch):
 
 
 def test_the_free_check_of_all_queries(cloud, job, tmp_path, monkeypatch):
-    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (45, 0)
+    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (42, 0)
     real = cloud.price
 
     def refuses(sql, **hints):
@@ -533,7 +572,7 @@ def test_the_first_evening(tmp_path, monkeypatch):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
     out = first.first(cloud, tmp_path/"runs", tmp_path/"rows", QUIET)
-    assert out["errors"] == {} and out["check"] == (45, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 25
+    assert out["errors"] == {} and out["check"] == (42, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 25
     assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
     assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
 

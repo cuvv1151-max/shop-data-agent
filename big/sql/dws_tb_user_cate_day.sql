@@ -24,5 +24,5 @@ from (
     where dt between '{first}' and '{last}'
     group by uid, cate, dt
 ) as counted
-distribute by dt, act
-sort by uid, cate
+distribute by dt, act, uid
+sort by dt, act, uid, cate

@@ -7,6 +7,13 @@ from pathlib import Path
 from .cloud import OverLimit, broken
 
 
+def write(path, what):
+    """A JSON file, whole or not at all, even when the window is closed half way."""
+    new = path.with_suffix(".new")
+    new.write_text(json.dumps(what, ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
+    new.replace(path)
+
+
 class Steps:
     def __init__(self, cloud, path, say=print):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -15,7 +22,7 @@ class Steps:
         self.out["errors"] = {}
 
     def save(self):
-        self.path.write_text(json.dumps(self.out, ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
+        write(self.path, self.out)
 
     def __call__(self, name, work, keep=True):
         """What a step returns, or None if it failed. With keep, the result goes into the file, and a step that is there is not done again."""

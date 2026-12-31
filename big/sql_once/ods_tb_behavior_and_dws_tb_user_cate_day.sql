@@ -1,5 +1,6 @@
 -- 原始行为日志只读一遍，同时写两张表：按天落地的日志，和“用户、类目、天”的汇总。结果和 big/sql/ 里分开写的两条相同
 -- 第一次把 22 天全部算出来时用它。平时新来一天，日志已经落地，只跑分开写的那条汇总
+-- 行按“天、用户”分给各台机器，每台分到一样多；只按天分，最忙的一台会拿到平均数的 2.3 倍
 from (
     select
         uid,
@@ -21,8 +22,8 @@ select
     cate,
     brand,
     dt
-distribute by dt
-sort by uid, cate, brand, ts
+distribute by dt, uid
+sort by dt, uid, cate, brand, ts
 insert overwrite table dws_tb_user_cate_day partition (dt, act)
 select
     uid,
@@ -35,5 +36,5 @@ select
     case when sum(case when kind in ('cart', 'fav', 'buy') then 1 else 0 end) > 0 then '1' else '0' end    as act
 where dt between '{first}' and '{last}'
 group by uid, cate, dt
-distribute by dt, act
-sort by uid, cate
+distribute by dt, act, uid
+sort by dt, act, uid, cate

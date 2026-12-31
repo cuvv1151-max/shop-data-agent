@@ -10,8 +10,9 @@ from .steps import Steps
 
 def official(cloud, job, folder, rows=DATA/"sample", files=reports.FILES, say=print):
     step = Steps(cloud, folder/"official.json", say)
-    say("一、四组比较，每种写法三遍", flush=True)
-    step("四组比较", lambda: compare.compare(cloud, job, folder/"compare.json", say), keep=False)
+    say("一、比较各种写法，每条 SQL 三遍", flush=True)
+    done = step("比较", lambda: compare.compare(cloud, job, folder/"compare.json", say), keep=False)
+    step.out["errors"] |= (done or {}).get("errors", {})
     say("\n二、每一行的去处", flush=True)
     step("每一行的去处", lambda: landed(cloud, job))
     say("\n三、抽 1% 用户，在这台电脑上重算一遍", flush=True)

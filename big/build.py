@@ -20,6 +20,10 @@ WORK = ["dws_tb_user_cate_day", "dws_tb_user_day", "dwd_tb_impression", "ads_tb_
         "ads_tb_segment"]
 REPORTS = [t for t in WORK if t.startswith("ads_")]
 ONCE = "ods_tb_behavior_and_dws_tb_user_cate_day"               # one pass over the raw log that fills both tables, in big/sql_once/
+OWN = {"odps.sql.reshuffle.dynamicpt": "false"}                 # our own order of the rows counts; by default they are spread once more while they are written
+FINER = {"odps.stage.mapper.split.size": "32"}                  # MaxCompute counts out the machines by gigabytes; some steps have few gigabytes but many rows
+ALWAYS = {ONCE: OWN, "ods_tb_behavior": OWN, "dws_tb_user_cate_day": OWN}
+MANY_DAYS = {"dws_tb_user_cate_day": FINER} | dict.fromkeys(("dws_tb_user_day", "ads_tb_funnel"), FINER | {"odps.stage.reducer.num": "10"})
 WHOLE, TEXT, REAL = "bigint", "string", "double"
 COUNTS = lambda *names: dict.fromkeys(names, WHOLE)
 COLUMNS = {
@@ -82,12 +86,13 @@ def create(cloud, suffix="", own_log=False, tables=(*LANDING, *WORK), name=lambd
 
 def daily(job, tables):
     """[(name, sql, hints)] for these tables, one statement each: the way of every day, when the log has landed already."""
-    return [(t, job.fill(text_of(t)), {}) for t in tables]
+    more = MANY_DAYS if job.last > job.first else {}
+    return [(t, job.fill(text_of(t)), ALWAYS.get(t, {}) | more.get(t, {})) for t in tables]
 
 
 def from_raw(job):
     """[(name, sql, hints)] for everything, starting with the raw logs. The behaviour log is read once and fills two tables."""
-    return [(ONCE, job.fill(text_of(ONCE, "sql_once")), {}), *daily(job, [t for t in (*LANDING, *WORK) if t not in ("ods_tb_behavior", "dws_tb_user_cate_day")])]
+    return [(ONCE, job.fill(text_of(ONCE, "sql_once")), ALWAYS[ONCE]), *daily(job, [t for t in (*LANDING, *WORK) if t not in ("ods_tb_behavior", "dws_tb_user_cate_day")])]
 
 
 def build(cloud, statements, say=print):
@@ -97,6 +102,14 @@ def build(cloud, statements, say=print):
         out.append(cloud.run(name, sql, **hints))
         say(f"  {name:42}{out[-1]['waited']:7.0f} 秒  计费扫描 {out[-1]['billed']:8.2f} GB", flush=True)
     return out
+
+
+def arranged(sql, *endings):
+    """The same statement with other endings: how the rows are handed to the machines that write, and in what order they are written."""
+    found, new = re.compile(r"distribute by [^\n]*\nsort by [^\n]*"), iter(endings)
+    if len(found.findall(sql)) != len(endings):
+        raise ValueError(f"{len(found.findall(sql))} endings, {len(endings)} given")
+    return found.sub(lambda m: next(new), sql)
 
 
 def straight(job, report):
