@@ -1,0 +1,39 @@
+{
+ "who": "uid % 100 = 37",
+ "raw": {
+  "behavior": 7279381,
+  "impressions": 269688,
+  "ads": 108010,
+  "users": 10640
+ },
+ "users": 11366,
+ "local_seconds": 14.7,
+ "reports": {
+  "ads_tb_traffic_daily": {
+   "rows": 93896,
+   "different": 0,
+   "examples": []
+  },
+  "ads_tb_retention": {
+   "rows": 22,
+   "different": 0,
+   "examples": []
+  },
+  "ads_tb_funnel": {
+   "rows": 63089,
+   "different": 0,
+   "examples": []
+  },
+  "ads_tb_ad_daily": {
+   "rows": 19357,
+   "different": 0,
+   "examples": []
+  },
+  "ads_tb_segment": {
+   "rows": 24,
+   "different": 0,
+   "examples": []
+  }
+ },
+ "billed": 0.095
+}

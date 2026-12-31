@@ -1,0 +1,232 @@
+{
+ "day/raw/cmp_day_from_raw": {
+  "gb": 2.9377,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "day/partition/cmp_day_from_partition": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/direct/old_tb_traffic_daily": {
+  "gb": 2.9377,
+  "complexity": 2.0,
+  "expected": 2.0
+ },
+ "merge/direct/old_tb_retention": {
+  "gb": 1.4689,
+  "complexity": 2.0,
+  "expected": 2.0
+ },
+ "merge/direct/old_tb_funnel": {
+  "gb": 2.9377,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "merge/direct/old_tb_ad_daily": {
+  "gb": 0.1422,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "merge/direct/old_tb_segment": {
+  "gb": 2.3184,
+  "complexity": 2.0,
+  "expected": 2.0
+ },
+ "merge/shared/ods_tb_behavior": {
+  "gb": 3.6722,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/ods_tb_impression": {
+  "gb": 0.1395,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/dws_tb_user_cate_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/dws_tb_user_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/dwd_tb_impression": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/ads_tb_traffic_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/ads_tb_retention": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/ads_tb_funnel": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "merge/shared/ads_tb_ad_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "merge/shared/ads_tb_segment": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "skew/plain/cmp_skew_plain": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "skew/switch/cmp_skew_switch": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "skew/two_steps/cmp_skew_two_steps": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/dws_tb_user_cate_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/dws_tb_user_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/dwd_tb_impression": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/ads_tb_traffic_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/ads_tb_retention": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/ads_tb_funnel": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "again/all/ads_tb_ad_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/all/ads_tb_segment": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "again/new_day/dws_tb_user_cate_day_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/dws_tb_user_day_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/dwd_tb_impression_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/ads_tb_traffic_daily_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/ads_tb_retention_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/ads_tb_funnel_day": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "again/new_day/ads_tb_ad_daily_day": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "again/new_day/ads_tb_segment_day": {
+  "gb": 0.0,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "straight/ads_tb_traffic_daily": {
+  "gb": 2.9377,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "straight/ads_tb_retention": {
+  "gb": 2.2033,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "straight/ads_tb_funnel": {
+  "gb": 2.9377,
+  "complexity": 2.0,
+  "expected": 1.5
+ },
+ "straight/ads_tb_ad_daily": {
+  "gb": 0.1422,
+  "complexity": 1.5,
+  "expected": 1.5
+ },
+ "straight/ads_tb_segment": {
+  "gb": 3.0542,
+  "complexity": 2.0,
+  "expected": 2.0
+ },
+ "fetch/ads_tb_traffic_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "fetch/ads_tb_retention": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "fetch/ads_tb_funnel": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "fetch/ads_tb_ad_daily": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ },
+ "fetch/ads_tb_segment": {
+  "gb": 0.0,
+  "complexity": 1.0,
+  "expected": 1.0
+ }
+}
