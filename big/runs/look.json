@@ -6590,7 +6590,324 @@
     ]
    ],
    "sql": "select count(*) as active, sum(case when p.uid is null then 1 else 0 end) as without from (select uid from (select cast(`user_id` as bigint) as uid, cast(`time_stamp` as bigint) as ts, cast(`adgroup_id` as bigint) as ad, `pid` as place, cast(`clk` as bigint) as clk, cast(`noclk` as bigint) as noclk from bigdata_public_dataset.commerce.adv_raw_sample) t group by uid) s left outer join (select uid from (select cast(`userid` as bigint) as uid, cast(`cms_segid` as bigint) as segment, cast(`cms_group_id` as bigint) as crowd, cast(`final_gender_code` as bigint) as gender, cast(`age_level` as bigint) as age, cast(`pvalue_level` as bigint) as spend, cast(`shopping_level` as bigint) as depth, cast(`occupation` as bigint) as student, cast(`new_user_class_level` as bigint) as city from bigdata_public_dataset.commerce.user_profile) t group by uid) p on s.uid = p.uid"
+  },
+  "行为：完全相同的行，按行为分": {
+   "name": "行为：完全相同的行，按行为分",
+   "seconds": 43.0,
+   "waited": 47.7,
+   "gb": 3.6722,
+   "complexity": 1.5,
+   "billed": 5.5082,
+   "hints": {},
+   "priced": true,
+   "cpu": 115954,
+   "memory": 1897595,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\nM1_***_20261231104855367g1tvi5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 672483753 (min: 4865781, max: 9062122, avg: 8848470)\nR2_1_***_20261231104855367g1tvi5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead1: 672483753 (min: 26886298, max: 26907293, avg: 26899350)\n\tOutput Records:\n\t\tStreamLineWrite2: 100 (min: 4, max: 4, avg: 4)\nR3_2_***_20261231104855367g1tvi5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead2: 100 (min: 100, max: 100, avg: 100)\n\tOutput Records:\n\t\tStreamLineWrite3: 4 (min: 4, max: 4, avg: 4)\nR4_3_***_20261231104855367g1tvi5gcl8h_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead3: 4 (min: 4, max: 4, avg: 4)\n\tOutput Records:\n\t\tAdhocSink1: 4 (min: 4, max: 4, avg: 4)\n",
+   "columns": [
+    "kind",
+    "different_rows",
+    "all_rows",
+    "extra_rows",
+    "most"
+   ],
+   "rows": [
+    [
+     "buy",
+     8031019,
+     9115919,
+     1084900,
+     50
+    ],
+    [
+     "cart",
+     15938039,
+     15946033,
+     7994,
+     6
+    ],
+    [
+     "fav",
+     9286852,
+     9301837,
+     14985,
+     19
+    ],
+    [
+     "pv",
+     638111707,
+     688904345,
+     50792638,
+     263
+    ]
+   ],
+   "sql": "select kind, count(*) as different_rows, sum(n) as all_rows, sum(n - 1) as extra_rows, max(n) as most from (select uid, ts, kind, cate, brand, count(*) as n from (select cast(`user` as bigint) as uid, cast(`time_stamp` as bigint) as ts, `btag` as kind, cast(`cate` as bigint) as cate, cast(`brand` as bigint) as brand from bigdata_public_dataset.commerce.behavior_log) t group by uid, ts, kind, cate, brand) g group by kind order by kind limit 10"
+  },
+  "行为：同一个人又做了同一件事，隔几秒": {
+   "name": "行为：同一个人又做了同一件事，隔几秒",
+   "seconds": 23.0,
+   "waited": 26.1,
+   "gb": 3.6722,
+   "complexity": 1.5,
+   "billed": 5.5082,
+   "hints": {},
+   "priced": true,
+   "cpu": 75357,
+   "memory": 1243658,
+   "read": 3.6722,
+   "text": "Inputs:\n\tbigdata_public_dataset.commerce.behavior_log: Outputs:\nM1_***_20261231104950498gjkr90r265n_SQL_0_0_0_job_0:\n\tWorker Count:76\n\tInput Records:\n\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\n\tOutput Records:\n\t\tStreamLineWrite1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)\nR2_1_***_20261231104950498gjkr90r265n_SQL_0_0_0_job_0:\n\tWorker Count:25\n\tInput Records:\n\t\tStreamLineRead1: 723268134 (min: 28861877, max: 29010233, avg: 28930725)\n\tOutput Records:\n\t\tStreamLineWrite2: 1525 (min: 61, max: 61, avg: 61)\nR3_2_***_20261231104950498gjkr90r265n_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead2: 1525 (min: 1525, max: 1525, avg: 1525)\n\tOutput Records:\n\t\tStreamLineWrite3: 61 (min: 61, max: 61, avg: 61)\nR4_3_***_20261231104950498gjkr90r265n_SQL_0_0_0_job_0:\n\tWorker Count:1\n\tInput Records:\n\t\tStreamLineRead3: 61 (min: 61, max: 61, avg: 61)\n\tOutput Records:\n\t\tAdhocSink1: 61 (min: 61, max: 61, avg: 61)\n",
+   "columns": [
+    "gap",
+    "n"
+   ],
+   "rows": [
+    [
+     0,
+     51900517
+    ],
+    [
+     1,
+     29719180
+    ],
+    [
+     2,
+     25157063
+    ],
+    [
+     3,
+     23475790
+    ],
+    [
+     4,
+     20950045
+    ],
+    [
+     5,
+     18339992
+    ],
+    [
+     6,
+     16047600
+    ],
+    [
+     7,
+     14114012
+    ],
+    [
+     8,
+     12448212
+    ],
+    [
+     9,
+     11026934
+    ],
+    [
+     10,
+     9836373
+    ],
+    [
+     11,
+     8814984
+    ],
+    [
+     12,
+     7953897
+    ],
+    [
+     13,
+     7228620
+    ],
+    [
+     14,
+     6615701
+    ],
+    [
+     15,
+     6088757
+    ],
+    [
+     16,
+     5634135
+    ],
+    [
+     17,
+     5228894
+    ],
+    [
+     18,
+     4873838
+    ],
+    [
+     19,
+     4556053
+    ],
+    [
+     20,
+     4275620
+    ],
+    [
+     21,
+     4027232
+    ],
+    [
+     22,
+     3799605
+    ],
+    [
+     23,
+     3592754
+    ],
+    [
+     24,
+     3404794
+    ],
+    [
+     25,
+     3233282
+    ],
+    [
+     26,
+     3077015
+    ],
+    [
+     27,
+     2931821
+    ],
+    [
+     28,
+     2798536
+    ],
+    [
+     29,
+     2682749
+    ],
+    [
+     30,
+     2611323
+    ],
+    [
+     31,
+     2485042
+    ],
+    [
+     32,
+     2382891
+    ],
+    [
+     33,
+     2282555
+    ],
+    [
+     34,
+     2192241
+    ],
+    [
+     35,
+     2108712
+    ],
+    [
+     36,
+     2028794
+    ],
+    [
+     37,
+     1953422
+    ],
+    [
+     38,
+     1884243
+    ],
+    [
+     39,
+     1821330
+    ],
+    [
+     40,
+     1757098
+    ],
+    [
+     41,
+     1697973
+    ],
+    [
+     42,
+     1641912
+    ],
+    [
+     43,
+     1592060
+    ],
+    [
+     44,
+     1538703
+    ],
+    [
+     45,
+     1490583
+    ],
+    [
+     46,
+     1447928
+    ],
+    [
+     47,
+     1405582
+    ],
+    [
+     48,
+     1360920
+    ],
+    [
+     49,
+     1322428
+    ],
+    [
+     50,
+     1281499
+    ],
+    [
+     51,
+     1247310
+    ],
+    [
+     52,
+     1212038
+    ],
+    [
+     53,
+     1176695
+    ],
+    [
+     54,
+     1145521
+    ],
+    [
+     55,
+     1114214
+    ],
+    [
+     56,
+     1084485
+    ],
+    [
+     57,
+     1056701
+    ],
+    [
+     58,
+     1029084
+    ],
+    [
+     59,
+     1003891
+    ],
+    [
+     60,
+     991977
+    ]
+   ],
+   "sql": "select gap, count(*) as n from (select ts - lag(ts, 1) over (partition by uid, kind, cate, brand order by ts) as gap from (select cast(`user` as bigint) as uid, cast(`time_stamp` as bigint) as ts, `btag` as kind, cast(`cate` as bigint) as cate, cast(`brand` as bigint) as brand from bigdata_public_dataset.commerce.behavior_log) t) g where gap <= 60 group by gap order by gap limit 100"
   }
  },
- "billed": 16.6988
+ "billed": 122.7791
 }
