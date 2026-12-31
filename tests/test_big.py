@@ -2,6 +2,7 @@
 import datetime as dt
 import http.server
 import json
+import re
 import os
 import threading
 import types
@@ -286,6 +287,12 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
     assert out["steps"]["两张表和分开写的一样"]["log"] is True and out["steps"]["两张表和分开写的一样"]["pairs"]["different"] == 0
     assert [d["different"] for d in out["steps"]["三种写法一样"]] == [0, 0] and all(d["different"] == 0 and d["rows"] for d in out["steps"]["报表一样"].values())
     assert set(out["steps"]["user_time"]["sizes"]) == {"try_log_user_time"} and out["steps"]["plain"]["stages"]["R2_1"]["machines"] == 25
+    assert out["steps"]["换了写法也一样"]["log"] is True and out["steps"]["换了写法也一样"]["pairs"]["different"] == 0
+    ways = [(sql, hints) for sql, hints in odps.asked if "insert overwrite table ods_tb_behavior_once" in sql]
+    assert [(sql.count("distribute by"), "sort by dt, uid, cate, brand, ts" in sql) for sql, _ in ways] == [(2, False), (2, False), (0, False), (2, True)]
+    assert [h.get("odps.stage.reducer.num") for sql, h in odps.asked if re.search(r"insert overwrite table (ads_tb_funnel|cmp_people_plain) ?", sql)] == [None, None, None, None, "10", "100"]
+    with pytest.raises(ValueError):
+        tune.rearranged("select 1", "", "")
     asked = {sql: hints for sql, hints in odps.asked if "insert" in sql}
     sorted_by = lambda name: next(sql for sql in asked if f"table try_log_{name} " in sql)
     assert sorted_by("user_category").endswith("sort by uid, cate, brand, ts") and "distribute" not in sorted_by("as_they_come")
@@ -297,7 +304,7 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
     from requests.exceptions import ConnectionError as Lost
     done = len(odps.asked)
     kept = json.loads(path.read_text(encoding="utf-8"))
-    kept["steps"] = {k: v for k, v in kept["steps"].items() if k in ("大小", "once", "once_own", "两张表和分开写的一样")}
+    kept["steps"] = {k: v for k, v in kept["steps"].items() if k in ("大小", "once", "once_own", "两张表和分开写的一样") or k.startswith("once_") or k == "换了写法也一样"}
     path.write_text(json.dumps(kept), encoding="utf-8")
     monkeypatch.setattr(door.time, "sleep", lambda seconds: None)
     real = odps.run_sql
@@ -309,7 +316,8 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
     monkeypatch.setattr(odps, "run_sql", lost)
     with pytest.raises(SystemExit, match="再贴一次"):
         tune.tune(cloud, job, path, QUIET)
-    assert set(json.loads(path.read_text(encoding="utf-8"))["steps"]) == {"大小", "once", "once_own", "两张表和分开写的一样", "as_they_come", "as_they_come_own"}
+    assert set(json.loads(path.read_text(encoding="utf-8"))["steps"]) == {"大小", "once", "once_own", "once_no_order", "once_even", "两张表和分开写的一样", "换了写法也一样",
+                                                                         "as_they_come", "as_they_come_own"}
     monkeypatch.setattr(odps, "run_sql", real)
     again = tune.tune(cloud, job, path, QUIET)
     assert set(again["steps"]) == set(out["steps"]) and not any("_once partition" in sql for sql, _ in odps.asked[done:])
@@ -494,7 +502,7 @@ def test_the_documents_of_the_second_business(built, tmp_path):
     for e in entries:
         for table, _, column in (s.partition(".") for s in e.sources):
             assert table in columns and (not column or column in columns[table]), e.id
-        for id in __import__("re").findall(r"\b(?:metric|table|rule|change|runbook|event)\.\w+", e.text):
+        for id in re.findall(r"\b(?:metric|table|rule|change|runbook|event)\.\w+", e.text):
             assert id in {x.id for x in entries}, (e.id, id)
     reports.fetch(built, tmp_path/"files", QUIET)
     with duckdb.connect(str(reports.load(tmp_path/"files", tmp_path/"taobao.duckdb")), read_only=True) as con:

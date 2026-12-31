@@ -76,7 +76,8 @@ class Odps:
             return self.con.execute(f"create table if not exists {made[1]} ({made[2]}{f', {made[4]}' if made[4] else ''})")
         if sql.startswith("from ("):                                    # one pass over the source for several tables
             source, *puts = re.split(r"\n(?=insert overwrite table )", sql)
-            return [self.statement(re.sub(r"\n(where|distribute by)\b", lambda m: f"\n{source}\n{m[1]}", put, count=1).strip()) for put in puts][-1]
+            whole = lambda put: re.sub(r"\n(where|distribute by)\b|\s*\Z", lambda m: f"\n{source}\n{m[1] or ''}", put, count=1).strip()
+            return [self.statement(whole(put)) for put in puts][-1]
         if put := re.match(r"insert overwrite table (\w+)( partition \(([\w, ]+)\))?\s+(select.*)$", sql, re.S):
             query = re.sub(r"\bdistribute by .*$", "", put[4], flags=re.S)
             self.con.execute(f"create or replace temp table came as {self.translated(query)}")

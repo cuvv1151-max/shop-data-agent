@@ -1,5 +1,6 @@
 """What had to be known before the comparisons could be fixed, tried once on the whole log: whether one pass over the raw log can fill two tables, how to
-lay out the landed log so that it takes little room, how unevenly the busiest categories load the machines, and how the plain way of writing does.
+lay out the landed log so that it takes little room, how unevenly the busiest categories load the machines, and how the plain way of writing does. The
+sixth part was added after the first five had shown where the time goes: days that meet on one machine, and stages that get a single machine.
 
     python -m big.tune            # big/runs/tune.json; goes on where it stopped
 """
@@ -19,7 +20,8 @@ LAYOUTS = {                                                 # how the rows of a 
     "user_category": ("distribute by dt sort by uid, cate, brand, ts", OWN),
     "category_user": ("distribute by dt sort by cate, brand, uid, ts", OWN),
 }
-MANY = {"odps.sql.reducer.instances": "100"}                # the more machines share the work, the more one busy category stands out
+MANY = {"odps.sql.reducer.instances": "100"}                # meant to share the work among many machines; it turned out to change nothing
+FORCE = lambda n: {"odps.stage.reducer.num": str(n)}        # the setting that is obeyed
 
 
 def size(cloud, table):
@@ -31,6 +33,15 @@ def outline(cloud, table):
     """A landed log in a few sums per day: equal sums, equal rows."""
     sql = f"select dt, count(*) as n, {', '.join(f'sum({c}) as {c}s' for c in ('uid', 'ts', 'cate', 'brand'))}, sum(case when kind = 'pv' then 1 else 0 end) as pv from {table} group by dt"
     return sorted(cloud.run(f"概括 {table}", sql, rows=True)["rows"])
+
+
+def rearranged(sql, log, pairs):
+    """The statement that fills two tables, with other endings: how the rows are handed to the machines and sorted there."""
+    for old_ending, new in (("distribute by dt\nsort by uid, cate, brand, ts", log), ("distribute by dt, act\nsort by uid, cate", pairs)):
+        if sql.count(old_ending) != 1:
+            raise ValueError(old_ending)
+        sql = sql.replace(old_ending, new)
+    return sql
 
 
 def tune(cloud, job, path, say=print):
@@ -75,6 +86,19 @@ def tune(cloud, job, path, say=print):
 
     say("\n五、重复的行", flush=True)
     step("重复的行", lambda: look.look(cloud, path.parent/"look.json", say), keep=False)
+
+    say("\n六、让每台机器分到一样多的活", flush=True)
+    both = once.fill(text_of(f"{LOG}_and_{PAIRS}", "sql_once"))
+    weigh = (f"{LOG}_once", f"{PAIRS}_once")
+    run("once_no_order", rearranged(both, "", ""), OWN, weigh=weigh)
+    run("once_even", rearranged(both, "distribute by dt, uid\nsort by dt, uid, cate, brand, ts", "distribute by dt, act, uid\nsort by dt, act, uid, cate"), OWN, weigh=weigh)
+    step("换了写法也一样", lambda: dict(log=outline(cloud, LOG) == outline(cloud, f"{LOG}_once"), pairs=differences(cloud, PAIRS, f"{PAIRS}_once", PAIRS)))
+    for table in ("dws_tb_user_day", "ads_tb_funnel"):
+        for name, hints in ((f"{table} auto", {}), (f"{table} 10", FORCE(10))):
+            run(name, job.fill(text_of(table)), hints)
+    for way, ((table, sql, hints),) in compare.ways(job)["skew"].items():
+        run(f"{way}_forced_100", sql, hints | FORCE(100))
+
     if not step.out["errors"]:                              # whole copies of the log would go on costing room
         for table in (f"{LOG}_once", f"{PAIRS}_once", *(f"try_log_{name}" for name in LAYOUTS)):
             step(f"删掉 {table}", lambda table=table: cloud.run(f"删掉 {table}", f"drop table if exists {table}"), keep=False)
