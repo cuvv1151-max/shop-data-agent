@@ -1,6 +1,9 @@
 """The work on MaxCompute, rehearsed on this computer with a small made-up copy of the tables."""
 import datetime as dt
+import http.server
 import json
+import os
+import threading
 import types
 
 import duckdb
@@ -86,13 +89,16 @@ def test_the_access_is_looked_at_before_it_is_saved():
         assert key.problem(*good[:place], bad, *good[place+1:])
 
 
+OPEN = lambda region, direct: None                 # a computer that reaches the service
+
+
 class Regions:
     """Accounts in seven regions: a project in Shanghai, a wrong key, a member that was not added yet, no network."""
 
     def __init__(self, home="cn-shanghai", error=None):
         self.home, self.error, self.asked = home, error, []
 
-    def __call__(self, id, secret, project, region):
+    def __call__(self, id, secret, project, region, direct=False):
         self.asked.append(region)
 
         def exists(name):
@@ -109,7 +115,43 @@ def test_the_region_of_the_project_is_found():
     assert region == "" and "taobao_logs" in wrong and "能看到的项目：taobao_log" in wrong
     assert "成员" in key.locate(*who, "taobao_log", Regions(error="ODPS-0420095: Access Denied - Authorization Failed [4002]"))[1]
     assert "AccessKey" in key.locate(*who, "taobao_log", Regions(None, "ODPS-0410051: Invalid credentials - accessKeyId not found"))[1]
-    assert "网络" in key.locate(*who, "taobao_log", Regions(None, "ConnectTimeout"))[1]
+    strange = key.locate(*who, "taobao_log", Regions(None, f"ODPS-0499999: no idea what {who[0]} wants from taobao_log"))[1]
+    assert "每个地域都报错" in strange and "no idea what *** wants from ***" in strange
+
+
+def test_the_road_to_the_service(monkeypatch):
+    """Straight on first, then by the proxy of the computer, and both reasons when neither works."""
+    works = lambda *roads: lambda region, direct: None if direct in roads else f"blocked, {'straight' if direct else 'proxy'}"
+    assert key.route(works(True, False)) == (True, "") and key.route(works(True)) == (True, "") and key.route(works(False)) == (False, "")
+    direct, wrong = key.route(works())
+    assert direct is None and "blocked, straight" in wrong and "blocked, proxy" in wrong
+    with pytest.raises(SystemExit, match="两条路都试过了"):
+        key.main(Regions(), works())
+    for name in ("HTTPS_PROXY", "https_proxy"):
+        monkeypatch.setenv(name, "http://me:password@127.0.0.1:9")
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "localhost")
+    assert key.proxy() == "http://127.0.0.1:9"
+    key.connect("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log", "cn-beijing")
+    assert key.proxy() == "http://127.0.0.1:9"
+    key.connect("LTAI5tAbCdEfGh123456", "abcdefghij0123456789ABCDEFGHIJ", "taobao_log", "cn-beijing", direct=True)
+    assert os.environ["NO_PROXY"] == "localhost,aliyun.com" and key.proxy() == "没有设置"
+
+
+def test_a_dead_proxy_does_not_matter(monkeypatch):
+    server = http.server.HTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setattr(http.server.SimpleHTTPRequestHandler, "log_message", lambda *a: None)
+        monkeypatch.setattr(key, "address", lambda region: f"http://127.0.0.1:{server.server_port}/api")
+        for name in ("http_proxy", "HTTP_PROXY"):
+            monkeypatch.setenv(name, "http://127.0.0.1:9")
+        for name in ("no_proxy", "NO_PROXY"):
+            monkeypatch.delenv(name, raising=False)
+        assert key.reach("cn-beijing", True) is None and key.reach("cn-beijing", False).startswith("ProxyError")
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 def test_a_wrong_region_in_the_file_is_put_right(tmp_path, monkeypatch, capsys):
@@ -117,12 +159,12 @@ def test_a_wrong_region_in_the_file_is_put_right(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(key.key, "FILE", tmp_path/"keys.json")
     monkeypatch.setattr("sys.argv", ["key"])
     key.key.save(key="sk-other", maxcompute=saved)
-    key.main(Regions())
-    assert key.read() == dict(saved, region="cn-shanghai") and "上海" in capsys.readouterr().out
+    key.main(Regions(), OPEN)
+    assert key.read() == dict(saved, region="cn-shanghai", direct=True) and "上海" in capsys.readouterr().out
     monkeypatch.setattr(key.key, "ask", lambda title, labels, problem: (saved["id"], saved["secret"], "taobao_log") if "没有叫" in problem(saved["id"], saved["secret"], "x_y_z") and
                         problem(saved["id"], saved["secret"], "taobao_log") == "" else None)
     key.key.save(maxcompute=dict(saved, project="wrong_name"))
-    key.main(Regions())
+    key.main(Regions(), OPEN)
     assert key.read()["project"] == "taobao_log" and json.loads((tmp_path/"keys.json").read_text())["key"] == "sk-other"
 
 
