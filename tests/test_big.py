@@ -164,9 +164,23 @@ def test_the_road_to_the_service(monkeypatch):
     """Straight on first, then by the proxy of the computer, and both reasons when neither works."""
     works = lambda *roads: lambda region, direct: None if direct in roads else f"blocked, {'straight' if direct else 'proxy'}"
     assert key.route(works(True, False)) == (True, "") and key.route(works(True)) == (True, "") and key.route(works(False)) == (False, "")
+    later = iter(["no", "no", "no", "no", None])                # nothing works at first, straight on does in the second round
+    assert key.route(lambda region, direct: next(later)) == (True, "")
+    at = lambda *found: lambda *a: [(None, None, None, "", (x, 443)) for x in found]
+    monkeypatch.setattr(key, "WINDOWS", False)
+    monkeypatch.setattr(key.socket, "getaddrinfo", at("39.97.1.2"))
     direct, wrong = key.route(works())
-    assert direct is None and "blocked, straight" in wrong and "blocked, proxy" in wrong
-    with pytest.raises(SystemExit, match="两条路都试过了"):
+    assert direct is None and "blocked, straight" in wrong and "blocked, proxy" in wrong and "完全退出代理软件" in wrong
+    monkeypatch.setattr(key.socket, "getaddrinfo", at("198.18.0.23"))
+    assert "假地址" in key.taken_over() and "关掉虚拟网卡模式" in key.route(works())[1]
+    monkeypatch.setattr(key.socket, "getaddrinfo", at("39.97.1.2"))
+    monkeypatch.setattr(key, "WINDOWS", True)
+    monkeypatch.setattr(key.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="未知适配器 Mihomo:\r\n   IPv4 198.18.0.1".encode("gbk")))
+    assert "Mihomo" in key.taken_over()
+    monkeypatch.setattr(key.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="无线局域网适配器 WLAN:\r\n   Metadata".encode("gbk")))
+    assert key.taken_over() == ""
+    monkeypatch.setattr(key, "WINDOWS", False)
+    with pytest.raises(SystemExit, match="两条路各试了 3 次"):
         key.main(Regions(), works())
     for name in ("HTTPS_PROXY", "https_proxy"):
         monkeypatch.setenv(name, "http://me:password@127.0.0.1:9")
