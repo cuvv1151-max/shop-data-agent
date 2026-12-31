@@ -45,25 +45,21 @@ def plain(x):
 
 
 def stages(text):
-    """What the summary of a job says of its stages: how many machines, and how much the busiest one had to do beside the average one."""
+    """What the summary of a job says of its stages: how many machines, and how many rows the busiest one got beside the average one."""
     out, stage = {}, None
     for line in (text or "").splitlines():
-        if head := re.match(r"\s*([MRJ]\d+(?:_\d+)*)\s*:\s*$", line):
-            stage, part = out.setdefault(head[1], {}), None
+        if head := re.search(r"\b([MRJC]\d+(?:_\d+)*)_\S*_job_\d+:\s*$", line):
+            stage, reading = out.setdefault(head[1], {}), False
         elif stage is None:
             continue
-        elif found := re.search(r"instance count:\s*(\d+)", line):
+        elif found := re.match(r"\s*Worker Count:\s*(\d+)", line):
             stage["machines"] = int(found[1])
-        elif found := re.search(r"^\s*run time:\s*([\d.]+)", line):
-            stage["seconds"] = float(found[1])
-        elif found := re.search(r"^\s*(instance time|input records|output records):", line):
-            part = found[1]
-        elif found := re.search(r"min:\s*([\d.]+),\s*max:\s*([\d.]+),\s*avg:\s*([\d.]+)", line):
-            if part == "instance time":
-                stage["slowest"], stage["average"] = float(found[2]), float(found[3])
-            elif part == "input records":
-                stage["most_rows"] = stage.get("most_rows", 0)+int(float(found[2]))
-                stage["average_rows"] = stage.get("average_rows", 0)+int(float(found[3]))
+        elif found := re.match(r"\s*(Input|Output) Records:", line):
+            reading = found[1] == "Input"
+        elif reading:
+            for most, average in re.findall(r"max: (\d+), avg: (\d+)\)", line):
+                stage["most_rows"] = stage.get("most_rows", 0)+int(most)
+                stage["average_rows"] = stage.get("average_rows", 0)+int(average)
     return out
 
 

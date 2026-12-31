@@ -14,7 +14,8 @@ select
     round(sum(case when nth = 1 and buys > 0 then 1 else 0 end) / count(distinct uid), 4)                                           as buyer_share
 from (
     select i.uid, i.clk, coalesce(b.pv, 0) as pv, coalesce(b.buys, 0) as buys, row_number() over (partition by i.uid order by i.ts, i.ad) as nth,
-        u.gender, u.age, u.spend, u.depth, u.city
+        case when u.gender > 0 then u.gender end as gender, u.age, case when u.spend > 0 then u.spend end as spend,
+        case when u.depth > 0 then u.depth end as depth, case when u.city > 0 then u.city end as city
     from {impressions} as i
     left outer join {users} as u on i.uid = u.uid
     left outer join (

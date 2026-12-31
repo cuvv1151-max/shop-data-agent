@@ -50,6 +50,10 @@ def queries(v):
                        f"group by cast(floor(((ts + 28800) % 86400) / 3600) as bigint) order by h limit 100",
         "行为：不同的用户、类目、品牌": f"select count(distinct uid) as users, count(distinct cate) as cates, count(distinct brand) as brands from {b}",
         "行为：完全相同的行": f"select {same} from (select uid, ts, kind, cate, brand, count(*) as n from {b} group by uid, ts, kind, cate, brand) g",
+        "行为：完全相同的行，按行为分": f"select kind, {same} from (select uid, ts, kind, cate, brand, count(*) as n from {b} group by uid, ts, kind, cate, brand) g "
+                                       f"group by kind order by kind limit 10",
+        "行为：同一个人又做了同一件事，隔几秒": f"select gap, count(*) as n from (select ts - lag(ts, 1) over (partition by uid, kind, cate, brand order by ts) as gap from {b}) g "
+                                            f"where gap <= 60 group by gap order by gap limit 100",
         "行为：最热的类目": f"select cate, count(*) as n from {b} group by cate order by n desc limit 50",
         "行为：最热的品牌": f"select brand, count(*) as n from {b} group by brand order by n desc limit 50",
         "行为：每个用户多少条": f"select count(*) as users, max(n) as most, avg(n) as mean, percentile_approx(n, 0.5) as p50, percentile_approx(n, 0.9) as p90, "
@@ -95,6 +99,8 @@ def look(cloud, path=HOME/"runs"/"look.json", say=print):
     save = lambda: path.write_text(json.dumps(out, ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")
     failed = 0
     for table in TABLES:
+        if "columns" in out["tables"].get(table, {}):
+            continue
         try:
             out["tables"][table] = described(cloud, table)
             say(f"{TABLES[table]}：{out['tables'][table]['bytes']/2**30:.2f} GB，{len(out['tables'][table]['columns'])} 个字段", flush=True)

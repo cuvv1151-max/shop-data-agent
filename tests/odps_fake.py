@@ -27,29 +27,28 @@ def tables(con):
         cast(floor(random() * 2) as bigint) + 1 as final_gender_code, cast(floor(random() * 7) as bigint) as age_level,
         case when random() < 0.5 then null else cast(floor(random() * 3) as bigint) + 1 end as pvalue_level, cast(floor(random() * 3) as bigint) + 1 as shopping_level,
         cast(random() < 0.05 as bigint) as occupation, case when random() < 0.3 then null else cast(floor(random() * 4) as bigint) + 1 end as new_user_class_level from range(850)""")
+    con.execute("update user_profile set final_gender_code = 0, pvalue_level = 0, shopping_level = 0, new_user_class_level = 0 where userid = 5")
 
 
-SUMMARY = """resource cost: cpu 1.50 Core * Min, memory 3.00 GB * Min
-inputs:
-\tbigdata_public_dataset.commerce.behavior_log: 40200 (1073741824 bytes)
-Job run time: 3.000
-M1:
-\tinstance count: 4
-\trun time: 2.000
-\tinstance time:
-\t\tmin: 1.000, max: 2.000, avg: 1.500
-\tinput records:
-\t\tTableScan1: 40200  (min: 10000, max: 10200, avg: 10050)
-\toutput records:
-\t\tStreamLineWrite1: 20000  (min: 5000, max: 5000, avg: 5000)
-R2_1:
-\tinstance count: 5
-\trun time: 1.000
-\tinstance time:
-\t\tmin: 0.000, max: 1.000, avg: 0.200
-\tinput records:
-\t\tStreamLineRead1: 20000  (min: 1000, max: 12000, avg: 4000)
-"""
+SUMMARY = """Inputs:
+\tbigdata_public_dataset.commerce.behavior_log: Outputs:
+\tM1_***_20261231075305587gmjil7xqnrf_SQL_0_0_0_job_0:
+\tWorker Count:76
+\tInput Records:
+\t\tTableScan1: 723268134 (min: 5223879, max: 9653478, avg: 9516685)
+\tOutput Records:
+\t\tStreamLineWrite1: 406665017 (min: 969745, max: 9539226, avg: 5350855)
+R2_1_***_20261231075305587gmjil7xqnrf_SQL_0_0_0_job_0:
+\tWorker Count:25
+\tInput Records:
+\t\tStreamLineRead1: 406665017 (min: 8656029, max: 29456101, avg: 16266600)
+\tOutput Records:
+\t\tTableSink2: 0 (min: 0, max: 7161755, avg: 16266600)
+\t***.default.ads_tb_segment: J4_1_2_***_2026123107590833g6vv4mhioj1_SQL_0_0_0_job_0:
+\tWorker Count:4
+\tInput Records:
+\t\tStreamLineRead1: 3111227 (min: 776248, max: 781176, avg: 777806)\t\tStreamLineRead2: 1061769 (min: 264910, max: 266620, avg: 265442)
+"""                             # cut from a real one
 
 
 class Reader(list):
@@ -74,6 +73,9 @@ class Odps:
         """Creates and overwrites tables the way MaxCompute does: only the partitions that the query brings are replaced."""
         if made := re.match(r"create table if not exists (\w+) \((.*?)\)( partitioned by \((.*?)\))?( lifecycle \d+)?$", sql):
             return self.con.execute(f"create table if not exists {made[1]} ({made[2]}{f', {made[4]}' if made[4] else ''})")
+        if sql.startswith("from ("):                                    # one pass over the source for several tables
+            source, *puts = re.split(r"\n(?=insert overwrite table )", sql)
+            return [self.statement(re.sub(r"\n(where|distribute by)\b", lambda m: f"\n{source}\n{m[1]}", put, count=1).strip()) for put in puts][-1]
         if put := re.match(r"insert overwrite table (\w+)( partition \(([\w, ]+)\))?\s+(select.*)$", sql, re.S):
             query = re.sub(r"\bdistribute by .*$", "", put[4], flags=re.S)
             self.con.execute(f"create or replace temp table came as {self.translated(query)}")

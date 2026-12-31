@@ -4,7 +4,7 @@
 
 day     one day of a category report: from the raw table without partitions, or from the partition of that day
 merge   the five reports: each straight from the raw log, or all through shared daily tables
-skew    users per category and day: count(distinct), the same with MaxCompute's switch against skew, or two steps
+skew    users per category: count(distinct), the same with MaxCompute's switch against skew, or two steps
 again   a new day arrives: all days once more, or only what the new day changes
 """
 import json
@@ -17,7 +17,7 @@ from .cloud import Cloud, stages
 ROUNDS = 3
 EVEN = {"odps.sql.groupby.skewindata": "true"}
 SMALL = {"cmp_day_from_raw": dict(category=TEXT, pv=WHOLE, users=WHOLE), "cmp_day_from_partition": dict(category=TEXT, pv=WHOLE, users=WHOLE)} | dict.fromkeys(
-    ("cmp_skew_plain", "cmp_skew_switch", "cmp_skew_two_steps"), dict(category=TEXT, log_day=TEXT, users=WHOLE, buy_users=WHOLE))
+    ("cmp_people_plain", "cmp_people_switch", "cmp_people_two_steps"), dict(category=TEXT, users=WHOLE, buy_users=WHOLE))
 
 
 def ways(job):
@@ -35,16 +35,17 @@ def ways(job):
         "day": {"raw": small("day_from_raw"), "partition": small("day_from_partition")},
         "merge": {"direct": [(old(t), job.fill(text_of(t, "sql_before")), {}) for t in REPORTS],
                   "shared": [(t, job.fill(text_of(t)), {}) for t in (*LANDING, *WORK)]},
-        "skew": {"plain": small("skew_plain"), "switch": small("skew_plain", "cmp_skew_switch", **EVEN), "two_steps": small("skew_two_steps")},
+        "skew": {"plain": small("people_plain"), "switch": small("people_plain", "cmp_people_switch", **EVEN), "two_steps": small("people_two_steps")},
         "again": {"all": [(t, job.fill(text_of(t)), {}) for t in WORK], "new_day": [(f"{t}_day", new_day.fill(text_of(t)), {}) for t in WORK]},
     }
 
 
-def tables(cloud):
-    """All tables that the comparisons write to, still empty."""
-    create(cloud)
+def tables(cloud, everything=True):
+    """The tables that the comparisons write to, still empty; or only those that are not part of the pipeline."""
+    if everything:
+        create(cloud)
+        create(cloud, "_day")
     create(cloud, tables=REPORTS, name=old)
-    create(cloud, "_day")
     for table, columns in SMALL.items():
         cloud.run(f"建表 {table}", f"create table if not exists {table} ({', '.join(f'{c} {t}' for c, t in columns.items())}) lifecycle 30")
 
@@ -60,7 +61,7 @@ def same(cloud):
     """Whether the ways gave the same rows."""
     pairs = [(old(t), t, t) for t in REPORTS]+[(f"{t}_day", t, t) for t in REPORTS]
     out = {f"{a} = {b}": differences(cloud, a, b, t) for a, b, t in pairs}
-    for a, b in (("cmp_day_from_raw", "cmp_day_from_partition"), ("cmp_skew_plain", "cmp_skew_switch"), ("cmp_skew_plain", "cmp_skew_two_steps")):
+    for a, b in (("cmp_day_from_raw", "cmp_day_from_partition"), ("cmp_people_plain", "cmp_people_switch"), ("cmp_people_plain", "cmp_people_two_steps")):
         out[f"{a} = {b}"] = differences(cloud, a, b, columns=list(SMALL[a]))
     return out
 

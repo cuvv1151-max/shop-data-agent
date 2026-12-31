@@ -10,7 +10,7 @@ import duckdb
 import pytest
 
 from big import build as b
-from big import business, check, checks, compare, first, key, look, reports, sample
+from big import business, check, checks, compare, first, key, look, reports, sample, tune
 from big import cloud as door
 from big.cloud import Cloud, OverLimit, complexity, stages
 from odps_fake import SUMMARY, Odps
@@ -254,6 +254,68 @@ def test_the_reports_agree_with_those_straight_from_the_log(built, job, odps):
     assert b.differences(built, "ads_tb_funnel", "old_tb_funnel", "ads_tb_funnel")["different"] == 2          # the changed row and its partner
 
 
+def test_one_pass_fills_two_tables(built, job, odps):
+    once = b.Job(job.sources, suffix="_once", own_log=True)
+    b.create(built, "_once", own_log=True, tables=(tune.LOG, tune.PAIRS))
+    built.run("once", once.fill(b.text_of("ods_tb_behavior_and_dws_tb_user_cate_day", "sql_once")))
+    for table in (tune.LOG, tune.PAIRS):
+        d = b.differences(built, table, f"{table}_once", table)
+        assert d["rows"] > 20000 and d["different"] == 0, table
+    assert tune.outline(built, tune.LOG) == tune.outline(built, "ods_tb_behavior_once")
+    odps.con.execute("update ods_tb_behavior_once set cate = cate + 1 where dt = '2017-05-02' and uid = 3")
+    assert tune.outline(built, tune.LOG) != tune.outline(built, "ods_tb_behavior_once")
+
+
+def test_an_odd_profile_counts_as_unknown(built, odps):
+    """One user has zeros where the description knows no zero. An age of 0 is a group of its own."""
+    seen = odps.con.execute("select count(*) from bigdata_public_dataset.commerce.adv_raw_sample where user_id = 5").fetchone()[0]
+    values = {(r["dim"], r["dim_value"]) for r in b.fetch(built, "ads_tb_segment")}
+    assert seen and {what for what, value in values if value == "0"} == {"年龄段"} and {what for what, value in values if value == "未知"} >= {"性别", "购物深度"}
+
+
+def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
+    odps = Odps()
+    cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
+    job = b.Job(look.views({t: look.described(cloud, t) for t in look.TABLES})[0])
+    b.create(cloud)
+    b.build(cloud, job, say=QUIET)                                  # the first evening has filled the tables
+    path = tmp_path/"runs"/"tune.json"
+    out = tune.tune(cloud, job, path, QUIET)
+    assert out["errors"] == {} and set(tune.LAYOUTS) | {"once", "once_own", "plain", "switch_100", "old_tb_funnel"} <= set(out["steps"])
+    assert out["steps"]["两张表和分开写的一样"]["log"] is True and out["steps"]["两张表和分开写的一样"]["pairs"]["different"] == 0
+    assert [d["different"] for d in out["steps"]["三种写法一样"]] == [0, 0] and all(d["different"] == 0 and d["rows"] for d in out["steps"]["报表一样"].values())
+    assert set(out["steps"]["user_time"]["sizes"]) == {"try_log_user_time"} and out["steps"]["plain"]["stages"]["R2_1"]["machines"] == 25
+    asked = {sql: hints for sql, hints in odps.asked if "insert" in sql}
+    sorted_by = lambda name: next(sql for sql in asked if f"table try_log_{name} " in sql)
+    assert sorted_by("user_category").endswith("sort by uid, cate, brand, ts") and "distribute" not in sorted_by("as_they_come")
+    assert asked[sorted_by("user_time")]["odps.sql.reshuffle.dynamicpt"] == "false" and "odps.sql.reshuffle.dynamicpt" not in asked[sorted_by("as_they_come")]
+    seen = json.loads((path.parent/"look.json").read_text(encoding="utf-8"))["queries"]
+    gaps = seen["行为：同一个人又做了同一件事，隔几秒"]["rows"]
+    assert gaps[0][0] == 0 and gaps[0][1] == sum(r[3] for r in seen["行为：完全相同的行，按行为分"]["rows"]) == seen["行为：完全相同的行"]["rows"][0][2] >= 200
+
+    from requests.exceptions import ConnectionError as Lost
+    done = len(odps.asked)
+    kept = json.loads(path.read_text(encoding="utf-8"))
+    kept["steps"] = {k: v for k, v in kept["steps"].items() if k in ("大小", "once", "once_own", "两张表和分开写的一样")}
+    path.write_text(json.dumps(kept), encoding="utf-8")
+    monkeypatch.setattr(door.time, "sleep", lambda seconds: None)
+    real = odps.run_sql
+
+    def lost(sql, hints=None):
+        if "try_log_user_time " in sql and "insert" in sql:
+            raise Lost("Connection aborted")
+        return real(sql, hints)
+    monkeypatch.setattr(odps, "run_sql", lost)
+    with pytest.raises(SystemExit, match="再贴一次"):
+        tune.tune(cloud, job, path, QUIET)
+    assert set(json.loads(path.read_text(encoding="utf-8"))["steps"]) == {"大小", "once", "once_own", "两张表和分开写的一样", "as_they_come", "as_they_come_own"}
+    monkeypatch.setattr(odps, "run_sql", real)
+    again = tune.tune(cloud, job, path, QUIET)
+    assert set(again["steps"]) == set(out["steps"]) and not any("_once partition" in sql for sql, _ in odps.asked[done:])
+    left = {t for t, in odps.con.execute("select table_name from information_schema.tables where table_catalog = 'memory'").fetchall()}
+    assert {"ods_tb_behavior", "old_tb_funnel"} <= left and not any(t.startswith("try_log_") or t.endswith("_once") for t in left)
+
+
 def test_a_new_day_gives_the_same_as_all_days(built, job):
     b.create(built, "_day")
     before = b.Job(job.sources, last=b.LAST-dt.timedelta(1), suffix="_day")
@@ -307,7 +369,7 @@ def test_the_comparisons(job, tmp_path):
     steps = {(r["comparison"], r["way"]) for r in out["runs"]}
     assert len(steps) == 9 and len(out["runs"]) == compare.ROUNDS*(1+1+5+10+1+1+1+8+8)
     assert all(d["different"] == 0 and d["rows"] for d in out["same"].values()) and len(out["same"]) == 13
-    switch = [hints for sql, hints in odps.asked if "cmp_skew_switch" in sql and "insert" in sql]
+    switch = [hints for sql, hints in odps.asked if "cmp_people_switch" in sql and "insert" in sql]
     assert len(switch) == 3 and all(h["odps.sql.groupby.skewindata"] == "true" for h in switch)
     firsts = [next(r["way"] for r in out["runs"] if r["comparison"] == "skew" and r["round"] == i) for i in range(3)]
     assert len(set(firsts)) == 3                                    # every way is once the first of its round
@@ -348,7 +410,8 @@ def test_complexity_as_in_the_price_list():
 
 def test_the_stages_of_a_job():
     s = stages(SUMMARY)
-    assert s["M1"]["machines"] == 4 and s["R2_1"] == dict(machines=5, seconds=1., slowest=1., average=.2, most_rows=12000, average_rows=4000)
+    assert s["M1"] == dict(machines=76, most_rows=9653478, average_rows=9516685) and s["R2_1"] == dict(machines=25, most_rows=29456101, average_rows=16266600)
+    assert s["J4_1_2"] == dict(machines=4, most_rows=781176+266620, average_rows=777806+265442)         # a join reads from two sides
     assert stages(None) == {} == stages("nothing of the kind")
 
 
@@ -407,7 +470,7 @@ def test_the_first_evening(tmp_path, monkeypatch):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
     out = first.first(cloud, tmp_path/"runs", tmp_path/"rows", QUIET)
-    assert out["errors"] == {} and out["check"] == (46, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 5
+    assert out["errors"] == {} and out["check"] == (46, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 25
     assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
     assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
 

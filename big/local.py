@@ -75,7 +75,8 @@ def reports(behavior, impressions, ads, users):
                         line[2] += any(n[3] for n in later)
     sort = dict(rows(ads, "ad", "cate"))
     shown = collections.defaultdict(lambda: [0, 0, 0])                  # (day, place, category) -> impressions, clicks, people
-    profile = {u: traits for u, *traits in rows(users, "uid", "gender", "age", "spend", "depth", "city")}
+    known = lambda x: x or None                                         # 0 is no code of these four, only of the age
+    profile = {u: [known(g), a, known(s), known(d), known(c)] for u, g, a, s, d, c in rows(users, "uid", "gender", "age", "spend", "depth", "city")}
     groups = collections.defaultdict(lambda: [0]*5)                     # (what, value) -> people, impressions, clicks, views, buyers
     for user, events in people(rows(impressions, "uid", "ts", "ad", "place", "clk")):
         met, mine = set(), [0, 0]
