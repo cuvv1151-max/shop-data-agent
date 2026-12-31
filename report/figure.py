@@ -1,6 +1,6 @@
-"""The figure of the front page, from results/test.json. Needs matplotlib, which nothing else here does.
+"""The figures of the front page, from results/test.json and results/big.json. Needs matplotlib, which nothing else here does.
 
-    python -m report.figure          # docs/results.png and docs/results.en.png
+    python -m report.figure          # docs/results.png and docs/big.png, and both in English
 """
 import json
 
@@ -20,6 +20,37 @@ TEXT = {
     "en": dict(title="With the documents, right answers on the test rise from {a:.0%} to {b:.0%}", all="All 80 questions", kind="{1} ({2})", before="schema only",
                after="with documents", note="qwen4-35b-a3b, every question three times. Difference {d:.0f} points, 95% interval {lo:.0f} to {hi:.0f}"),
 }
+
+BIG = {
+    "zh": dict(title="7.23 亿行日志：同样的结果，计费扫描量少了多少", rows=("出齐 5 张报表", "新来一天的数据", "查一天的类目报表"),
+               ways=("原始日志只读一遍，共用汇总表", "只算这一天", "只读这一天的分区"), after="{b:.2f} GB，原来 {a:.2f} GB", less="少 {x:.0%}",
+               note="灰条是原来的写法：每张报表都从原始日志算；22 天全部重算；从没有分区的表里找这一天。每种写法跑三遍，结果逐行一致。"),
+    "en": dict(title="723 million log rows: the same results for a fraction of the billed input", rows=("Five reports", "One new day of data", "A report on one day"),
+               ways=("raw log read once, daily tables shared", "only that day worked out", "only that day's partition read"), after="{b:.2f} GB instead of {a:.2f} GB", less="{x:.0%} less",
+               note="Grey: every report from the raw log; all 22 days once more; a table without partitions. Three runs each, equal row by row."),
+}
+
+
+def draw_big(result, words, path):
+    """How much of the former input is left, comparison by comparison."""
+    its = [result["comparisons"][c] for c in ("merge", "again", "day")]
+    pairs = [(i[a]["billed"], i[b]["billed"]) for i, (a, b) in zip(its, (("direct", "shared"), ("all", "new_day"), ("raw", "partition")))]
+    fig, ax = plt.subplots(figsize=(8.2, 3.7), dpi=160)
+    fig.subplots_adjust(left=.02, right=.98, top=.84, bottom=.13)
+    for y, ((a, b), name, way) in enumerate(zip(pairs, words["rows"], words["ways"])):
+        ax.barh(y, 1, height=.26, color=LINE, zorder=1)
+        ax.barh(y, b/a, height=.26, color=BLUE, zorder=2)
+        ax.text(0, y-.24, name, ha="left", va="bottom", color=INK, fontsize=11.5, weight="bold")
+        ax.text(1, y-.24, words["after"].format(a=a, b=b), ha="right", va="bottom", color=INK, fontsize=10.5)
+        ax.text(0, y+.2, way, ha="left", va="top", color=SOFT, fontsize=9.5)
+        ax.text(1, y+.2, words["less"].format(x=1-b/a), ha="right", va="top", color=SOFT, fontsize=9.5)
+    ax.set_ylim(len(pairs)-.45, -.62)
+    ax.set_xlim(0, 1)
+    ax.axis("off")
+    fig.text(.02, .925, words["title"], color=INK, fontsize=13.5, weight="bold")
+    fig.text(.02, .035, words["note"], color=SOFT, fontsize=8.5)
+    fig.savefig(path)
+    plt.close(fig)
 
 
 def draw(result, words, path):
@@ -59,3 +90,7 @@ if __name__ == "__main__":
     result = json.loads((ROOT/"results"/"test.json").read_text(encoding="utf-8"))
     draw(result, TEXT["zh"], ROOT/"docs"/"results.png")
     draw(result, TEXT["en"], ROOT/"docs"/"results.en.png")
+    if (ROOT/"results"/"big.json").exists():
+        result = json.loads((ROOT/"results"/"big.json").read_text(encoding="utf-8"))
+        draw_big(result, BIG["zh"], ROOT/"docs"/"big.png")
+        draw_big(result, BIG["en"], ROOT/"docs"/"big.en.png")

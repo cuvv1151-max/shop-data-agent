@@ -9,7 +9,7 @@ import time
 import pyarrow.parquet as parquet
 
 from . import DATA, HOME, local
-from .build import COLUMNS, PARTS, REAL, REPORTS, TEXT, WHOLE, Job, build, create, fetch, sources
+from .build import COLUMNS, PARTS, REAL, REPORTS, TEXT, WHOLE, Job, build, create, fetch, from_raw, sources
 from .cloud import Cloud
 
 WHO = "uid % 100 = 37"
@@ -59,7 +59,7 @@ def keyed(table, rows):
 def sample(cloud, given, path, folder=DATA/"sample", say=print):
     job = Job(take(cloud, given, say), suffix="_s", own_log=True)
     create(cloud, "_s", own_log=True)
-    records = build(cloud, job, say=say)
+    records = build(cloud, from_raw(job), say)
     folder.mkdir(parents=True, exist_ok=True)
     raw = {}
     for table in RAW:

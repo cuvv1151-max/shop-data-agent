@@ -19,6 +19,7 @@ LANDING = ["ods_tb_behavior", "ods_tb_impression"]              # the raw logs, 
 WORK = ["dws_tb_user_cate_day", "dws_tb_user_day", "dwd_tb_impression", "ads_tb_traffic_daily", "ads_tb_retention", "ads_tb_funnel", "ads_tb_ad_daily",
         "ads_tb_segment"]
 REPORTS = [t for t in WORK if t.startswith("ads_")]
+ONCE = "ods_tb_behavior_and_dws_tb_user_cate_day"               # one pass over the raw log that fills both tables, in big/sql_once/
 WHOLE, TEXT, REAL = "bigint", "string", "double"
 COUNTS = lambda *names: dict.fromkeys(names, WHOLE)
 COLUMNS = {
@@ -79,12 +80,22 @@ def create(cloud, suffix="", own_log=False, tables=(*LANDING, *WORK), name=lambd
         cloud.run(f"建表 {name(table)}{suffix}", f"create table if not exists {name(table)}{suffix} ({columns}){parts} lifecycle 30")
 
 
-def build(cloud, job, tables=(*LANDING, *WORK), folder="sql", say=print):
-    """Runs the queries one after the other; returns their records."""
+def daily(job, tables):
+    """[(name, sql, hints)] for these tables, one statement each: the way of every day, when the log has landed already."""
+    return [(t, job.fill(text_of(t)), {}) for t in tables]
+
+
+def from_raw(job):
+    """[(name, sql, hints)] for everything, starting with the raw logs. The behaviour log is read once and fills two tables."""
+    return [(ONCE, job.fill(text_of(ONCE, "sql_once")), {}), *daily(job, [t for t in (*LANDING, *WORK) if t not in ("ods_tb_behavior", "dws_tb_user_cate_day")])]
+
+
+def build(cloud, statements, say=print):
+    """Runs statements one after the other; returns their records."""
     out = []
-    for table in tables:
-        out.append(cloud.run(table, job.fill(text_of(table, folder))))
-        say(f"  {table:24}{out[-1]['waited']:7.0f} 秒  计费扫描 {out[-1]['billed']:8.2f} GB", flush=True)
+    for name, sql, hints in statements:
+        out.append(cloud.run(name, sql, **hints))
+        say(f"  {name:42}{out[-1]['waited']:7.0f} 秒  计费扫描 {out[-1]['billed']:8.2f} GB", flush=True)
     return out
 
 
@@ -135,7 +146,7 @@ def landed(cloud, job):
 if __name__ == "__main__":
     cloud, job = Cloud(), Job(sources())
     create(cloud)
-    records = build(cloud, job)
+    records = build(cloud, from_raw(job))
     rows = landed(cloud, job)
     path = HOME/"runs"/"build.json"
     path.write_text(json.dumps(dict(records=records, rows=rows), ensure_ascii=False, indent=1)+"\n", encoding="utf-8", newline="\n")

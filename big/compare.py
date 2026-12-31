@@ -3,7 +3,7 @@
     python -m big.compare                 # big/runs/compare.json; goes on where it stopped
 
 day     one day of a category report: from the raw table without partitions, or from the partition of that day
-merge   the five reports: each straight from the raw log, or all through shared daily tables
+merge   the five reports: each straight from the raw log, or one pass over the raw log and shared daily tables from there on
 skew    users per category: count(distinct), the same with MaxCompute's switch against skew, or two steps
 again   a new day arrives: all days once more, or only what the new day changes
 """
@@ -11,7 +11,7 @@ import json
 import sys
 
 from . import HOME
-from .build import EPOCH, LANDING, LAST, REPORTS, TEXT, WHOLE, WORK, Job, build, create, differences, old, sources, straight, text_of
+from .build import EPOCH, LAST, REPORTS, TEXT, WHOLE, WORK, Job, build, create, daily, differences, from_raw, old, sources, straight, text_of
 from .cloud import Cloud, stages
 
 ROUNDS = 3
@@ -33,10 +33,9 @@ def ways(job):
     new_day = Job(job.sources, first=LAST, suffix="_day")
     return {
         "day": {"raw": small("day_from_raw"), "partition": small("day_from_partition")},
-        "merge": {"direct": [(old(t), job.fill(text_of(t, "sql_before")), {}) for t in REPORTS],
-                  "shared": [(t, job.fill(text_of(t)), {}) for t in (*LANDING, *WORK)]},
+        "merge": {"direct": [(old(t), job.fill(text_of(t, "sql_before")), {}) for t in REPORTS], "shared": from_raw(job)},
         "skew": {"plain": small("people_plain"), "switch": small("people_plain", "cmp_people_switch", **EVEN), "two_steps": small("people_two_steps")},
-        "again": {"all": [(t, job.fill(text_of(t)), {}) for t in WORK], "new_day": [(f"{t}_day", new_day.fill(text_of(t)), {}) for t in WORK]},
+        "again": {"all": daily(job, WORK), "new_day": [(f"{t}_day", sql, hints) for t, sql, hints in daily(new_day, WORK)]},
     }
 
 
@@ -54,7 +53,7 @@ def prepare(cloud, job, say=print):
     """Lands the logs and fills the copy that has seen every day but the last."""
     tables(cloud)
     say("先把日志按天落地，再算好前 21 天：")
-    return build(cloud, job, LANDING, say=say)+build(cloud, Job(job.sources, last=LAST.replace(day=LAST.day-1), suffix="_day"), WORK, say=say)
+    return build(cloud, from_raw(job)[:2], say)+build(cloud, daily(Job(job.sources, last=LAST.replace(day=LAST.day-1), suffix="_day"), WORK), say)
 
 
 def same(cloud):

@@ -35,9 +35,9 @@ def job(cloud):
 
 @pytest.fixture(scope="module")
 def built(cloud, job):
-    """The whole pipeline on the made-up tables."""
+    """The whole pipeline on the made-up tables, every table by a statement of its own."""
     b.create(cloud)
-    b.build(cloud, job, say=QUIET)
+    b.build(cloud, b.daily(job, (*b.LANDING, *b.WORK)), QUIET)
     return cloud
 
 
@@ -236,7 +236,7 @@ def test_rows_from_other_days_are_kept_apart(tmp_path):
     odps.con.execute("insert into bigdata_public_dataset.commerce.behavior_log values (1, 1492790399, 'pv', 5, null), (1, 1494691200, 'buy', 5, null), (1, 0, 'pv', 5, null)")
     job = b.Job(look.views({t: look.described(cloud, t) for t in look.TABLES})[0])
     b.create(cloud)
-    b.build(cloud, job, say=QUIET)
+    b.build(cloud, b.from_raw(job), QUIET)
     rows = b.landed(cloud, job)["ods_tb_behavior"]
     assert rows["other"] == 3 and rows["raw"] == rows["landed"]
     assert {r["dt"] for r in b.fetch(cloud, "ads_tb_traffic_daily")} == {str(b.FIRST+dt.timedelta(i)) for i in range(22)}
@@ -244,7 +244,7 @@ def test_rows_from_other_days_are_kept_apart(tmp_path):
 
 def test_the_reports_agree_with_those_straight_from_the_log(built, job, odps):
     b.create(built, tables=b.REPORTS, name=b.old)
-    b.build(built, job, b.REPORTS, "sql_before", say=QUIET)
+    b.build(built, [(b.old(t), job.fill(b.text_of(t, "sql_before")), {}) for t in b.REPORTS], QUIET)
     for table in b.REPORTS:
         d = b.differences(built, table, b.old(table), table)
         assert d["rows"] > 20 and d["different"] == 0, table
@@ -256,11 +256,12 @@ def test_the_reports_agree_with_those_straight_from_the_log(built, job, odps):
 
 def test_one_pass_fills_two_tables(built, job, odps):
     once = b.Job(job.sources, suffix="_once", own_log=True)
-    b.create(built, "_once", own_log=True, tables=(tune.LOG, tune.PAIRS))
-    built.run("once", once.fill(b.text_of("ods_tb_behavior_and_dws_tb_user_cate_day", "sql_once")))
-    for table in (tune.LOG, tune.PAIRS):
+    b.create(built, "_once", own_log=True)
+    assert [name for name, _, _ in b.from_raw(job)][:2] == [b.ONCE, "ods_tb_impression"] and len(b.from_raw(job)) == 9
+    b.build(built, b.from_raw(once), QUIET)
+    for table in (*b.LANDING, *b.WORK):
         d = b.differences(built, table, f"{table}_once", table)
-        assert d["rows"] > 20000 and d["different"] == 0, table
+        assert d["rows"] > 15 and d["different"] == 0, table
     assert tune.outline(built, tune.LOG) == tune.outline(built, "ods_tb_behavior_once")
     odps.con.execute("update ods_tb_behavior_once set cate = cate + 1 where dt = '2017-05-02' and uid = 3")
     assert tune.outline(built, tune.LOG) != tune.outline(built, "ods_tb_behavior_once")
@@ -278,7 +279,7 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     job = b.Job(look.views({t: look.described(cloud, t) for t in look.TABLES})[0])
     b.create(cloud)
-    b.build(cloud, job, say=QUIET)                                  # the first evening has filled the tables
+    b.build(cloud, b.daily(job, (*b.LANDING, *b.WORK)), QUIET)      # the first evening has filled the tables
     path = tmp_path/"runs"/"tune.json"
     out = tune.tune(cloud, job, path, QUIET)
     assert out["errors"] == {} and set(tune.LAYOUTS) | {"once", "once_own", "plain", "switch_100", "old_tb_funnel"} <= set(out["steps"])
@@ -319,9 +320,9 @@ def test_trying_out_before_the_comparisons(tmp_path, monkeypatch):
 def test_a_new_day_gives_the_same_as_all_days(built, job):
     b.create(built, "_day")
     before = b.Job(job.sources, last=b.LAST-dt.timedelta(1), suffix="_day")
-    b.build(built, before, b.WORK, say=QUIET)
+    b.build(built, b.daily(before, b.WORK), QUIET)
     assert max(r["dt"] for r in b.fetch(built, "ads_tb_retention_day")) == "2017-05-12"
-    b.build(built, b.Job(job.sources, first=b.LAST, suffix="_day"), b.WORK, say=QUIET)
+    b.build(built, b.daily(b.Job(job.sources, first=b.LAST, suffix="_day"), b.WORK), QUIET)
     for table in b.REPORTS:
         assert b.differences(built, table, f"{table}_day", table)["different"] == 0, table
 
@@ -367,12 +368,22 @@ def test_the_comparisons(job, tmp_path):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     out = compare.compare(cloud, job, tmp_path/"compare.json", QUIET)
     steps = {(r["comparison"], r["way"]) for r in out["runs"]}
-    assert len(steps) == 9 and len(out["runs"]) == compare.ROUNDS*(1+1+5+10+1+1+1+8+8)
+    assert len(steps) == 9 and len(out["runs"]) == compare.ROUNDS*(1+1+5+9+1+1+1+8+8)
     assert all(d["different"] == 0 and d["rows"] for d in out["same"].values()) and len(out["same"]) == 13
     switch = [hints for sql, hints in odps.asked if "cmp_people_switch" in sql and "insert" in sql]
     assert len(switch) == 3 and all(h["odps.sql.groupby.skewindata"] == "true" for h in switch)
     firsts = [next(r["way"] for r in out["runs"] if r["comparison"] == "skew" and r["round"] == i) for i in range(3)]
     assert len(set(firsts)) == 3                                    # every way is once the first of its round
+    from report import big
+    good = big.results(out, dict(log=dict(raw=5, landed=5, other=1)), {t: dict(rows=3, different=0) for t in b.REPORTS})
+    paid = lambda comparison, way: sum(r["billed"] for r in out["runs"] if (r["comparison"], r["way"], r["round"]) == (comparison, way, 1))
+    assert good["comparisons"]["merge"]["direct"]["billed"] == pytest.approx(paid("merge", "direct")) and good["comparisons"]["merge"]["shared"]["statements"] == 9
+    assert good["shares"]["merged"] == pytest.approx(paid("merge", "shared")/paid("merge", "direct"), abs=1e-4)
+    assert [c["met"] for c in good["criteria"].values()] == [True, True, good["shares"]["merged"] <= .5, good["shares"]["new_day"] <= .15]
+    out["same"]["old_tb_funnel = ads_tb_funnel"]["different"] = 2
+    bad = big.results(out, dict(log=dict(raw=5, landed=4, other=0)), {t: dict(rows=3, different=0) for t in b.REPORTS[1:]})
+    assert [c["met"] for c in bad["criteria"].values()][:3] == [False]*3
+    assert big.uneven(stages(SUMMARY)) == pytest.approx(29456101/16266600)
     lost = json.loads((tmp_path/"compare.json").read_text(encoding="utf-8"))
     lost["runs"] = lost["runs"][:50]
     (tmp_path/"compare.json").write_text(json.dumps(lost), encoding="utf-8")
@@ -380,8 +391,18 @@ def test_the_comparisons(job, tmp_path):
     assert [(r["comparison"], r["way"], r["round"], r["name"]) for r in again["runs"]] == [(r["comparison"], r["way"], r["round"], r["name"]) for r in out["runs"]]
 
 
+def test_the_official_run(job, tmp_path, monkeypatch):
+    from big import official
+    odps = Odps()
+    monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
+    out = official.official(Cloud(odps, tmp_path/"scanned.json", limit=1e9), job, tmp_path/"runs", tmp_path/"rows", tmp_path/"files", QUIET)
+    assert out["errors"] == {} and set(out["steps"]) == {"每一行的去处", "抽 1% 用户核对", "取回报表"}
+    assert all(r["raw"] == r["landed"] for r in out["steps"]["每一行的去处"].values()) and not any(r["different"] for r in out["steps"]["抽 1% 用户核对"].values())
+    assert {p.stem for p in (tmp_path/"files").glob("*.csv")} == set(b.REPORTS) and (tmp_path/"runs"/"compare.json").exists()
+
+
 def test_the_free_check_of_all_queries(cloud, job, tmp_path, monkeypatch):
-    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (46, 0)
+    assert check.check(cloud, job, tmp_path/"check.json", QUIET) == (45, 0)
     real = cloud.price
 
     def refuses(sql, **hints):
@@ -504,7 +525,7 @@ def test_the_first_evening(tmp_path, monkeypatch):
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
     monkeypatch.setattr(sample, "WHO", "uid % 4 = 1")
     out = first.first(cloud, tmp_path/"runs", tmp_path/"rows", QUIET)
-    assert out["errors"] == {} and out["check"] == (46, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 25
+    assert out["errors"] == {} and out["check"] == (45, 0) and len(out["steps"]) == 10 and out["steps"]["ads_tb_funnel"]["stages"]["R2_1"]["machines"] == 25
     assert out["rows"]["ods_tb_behavior"]["raw"] == out["rows"]["ods_tb_behavior"]["landed"]
     assert {p.name for p in (tmp_path/"runs").iterdir()} == {"look.json", "check.json", "trial.json", "sample.json"}
 
