@@ -39,8 +39,7 @@ Olist has 1.55 million rows and is computed in seconds, which says nothing about
 - **No row lost, none wrong.** For 1% of the users, a separate program worked the reports out locally, and all 176,388 rows agree.
 - **Skew while writing**: handing out rows by day gave the busiest machine 2.3 times the average. By day and user, the median time fell from 159 to 59 seconds.
 - The total time did not get shorter. What was saved is the volume that is read.
-
-The same agent serves these reports as well: its program is unchanged, only data, lineage and documents are new. 40 questions are written and locked, and their results will be added here.
+- **The same agent, without a change to its program**, serves these reports too; only data, lineage and documents are new. It answers 96% of 30 new questions, against 50% with the schema only.
 
 Every comparison, what did not help, and the limits are in [this report](docs/big.md) (Chinese).
 

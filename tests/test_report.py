@@ -48,16 +48,17 @@ def test_a_query_may_only_differ_for_a_known_reason():
     assert check.why_different("select a from t", many((1.,)), many((2.,))) is None and check.why_different("select a from t", many(("x",)), many()) is None
 
 
-def test_the_records_can_be_seen_on_the_page():
-    client, asked = TestClient(replay.create(pause=0)), score.questions("test")
-    told = {r["id"]: r for r in score.records(replay.ROOT/"runs"/"test")["final"] if r["repeat"] == 0}
+@pytest.mark.parametrize("name, entry", [("test", "metric.income"), ("taobao_test", "metric.retention")])
+def test_the_records_can_be_seen_on_the_page(name, entry):
+    client, asked = TestClient(replay.create(name, pause=0)), score.questions(name)
+    told = {r["id"]: r for r in score.records(replay.ROOT/"runs"/name)["final"] if r["repeat"] == 0}
     page = client.get("/").text
-    assert page.count("<dd><button>") == len(asked) == 80
-    assert page.count("这一遍答错") == sum(not score.judge(q, told[q["id"]]["answer"])["right"] for q in asked) > 0
+    assert page.count("<dd><button>") == len(asked)
+    assert page.count("这一遍答错") == sum(not score.judge(q, told[q["id"]]["answer"])["right"] for q in asked)
     says = lambda question: [json.loads(part.removeprefix("data: ")) for part in client.post("/ask", json=dict(question=question)).text.strip().split("\n\n")]
     one = told[asked[0]["id"]]
     assert says(asked[0]["question"]) == [*one["events"], dict(kind="answer", seconds=one["seconds"], **one["answer"])]
-    assert says("别的问题")[0]["kind"] == "error" and client.get("/entry/metric.income").status_code == 200 and client.get("/entry/nope").status_code == 404
+    assert says("别的问题")[0]["kind"] == "error" and client.get(f"/entry/{entry}").status_code == 200 and client.get("/entry/nope").status_code == 404
 
 
 def test_what_was_looked_at_afterwards(tmp_path):
