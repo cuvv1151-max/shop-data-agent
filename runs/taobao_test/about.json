@@ -1,0 +1,22 @@
+{
+ "date": "2027-01-01",
+ "model": "qwen4-35b-a3b",
+ "thinking": false,
+ "arms": [
+  "schema",
+  "final"
+ ],
+ "repeats": 3,
+ "python": "3.13.5",
+ "system": "Windows",
+ "questions": "a107377701a9",
+ "program": "8993f9a1f5ca",
+ "packages": {
+  "duckdb": "2.0.1",
+  "sqlglot": "30.41.0",
+  "langgraph": "1.3.6",
+  "pymilvus": "3.0.7",
+  "milvus-lite": "3.2.2",
+  "openai": "3.76.1"
+ }
+}
