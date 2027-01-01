@@ -1,0 +1,587 @@
+{
+ "metric.active_users": {
+  "text": "80fbdce28dfc",
+  "sql": {
+   "ads_tb_traffic_daily.active_users": "01e7db05e064",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.pv": {
+  "text": "0861e1b131b7",
+  "sql": {
+   "ads_tb_traffic_daily.pv": "cb72cfff9a8f",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.pv": "e14ffd9c6b43",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.pv_per_user": {
+  "text": "08a03ad5cc74",
+  "sql": {
+   "ads_tb_traffic_daily.pv": "cb72cfff9a8f",
+   "ads_tb_traffic_daily.active_users": "01e7db05e064",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.pv": "e14ffd9c6b43",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.daily_buy_rate": {
+  "text": "4af643fa6ea2",
+  "sql": {
+   "ads_tb_traffic_daily.buy_rate": "2cc281667806",
+   "ads_tb_traffic_daily.buy_users": "11a4c57ec91e",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.retention": {
+  "text": "520233bc6fee",
+  "sql": {
+   "ads_tb_retention.back_1": "8bf26455619e",
+   "ads_tb_retention.back_3": "308cfb56718b",
+   "ads_tb_retention.back_7": "9c98d454302d",
+   "ads_tb_retention.active_users": "02c260dc8b88",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.uid": "ec6bbde81489",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.want_rate": {
+  "text": "f7d5d09818de",
+  "sql": {
+   "ads_tb_funnel.want_rate": "1c2014199a99",
+   "ads_tb_funnel.wanted": "b9ac6cf62e53",
+   "ads_tb_funnel.viewed": "bd46e41f4a44",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.cart": "7849156f7cb5",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.fav": "c0f096596404",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.conversion": {
+  "text": "29924baaca9d",
+  "sql": {
+   "ads_tb_funnel.buy_rate": "51672e3a3f64",
+   "ads_tb_funnel.bought": "e613ff54339c",
+   "ads_tb_funnel.viewed": "bd46e41f4a44",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "metric.ctr": {
+  "text": "19efebe80ecc",
+  "sql": {
+   "ads_tb_ad_daily.ctr": "5dbed5e91693",
+   "ads_tb_ad_daily.clicks": "8378a1827d95",
+   "ads_tb_ad_daily.impressions": "098a10594305",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.clk": "48893abf4828",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79"
+  }
+ },
+ "metric.ad_users": {
+  "text": "d856c0392364",
+  "sql": {
+   "ads_tb_ad_daily.users": "7165f9f7ab62",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "metric.buyer_share": {
+  "text": "a7161d69ef0c",
+  "sql": {
+   "ads_tb_segment.buyer_share": "2b359c6ef3d8",
+   "ads_tb_segment.buyers": "3ca83715ec7c",
+   "ads_tb_segment.users": "a51f6fc27732",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.uid": "ec6bbde81489",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "table.ads_tb_traffic_daily": {
+  "text": "04edfe9024e3",
+  "sql": {
+   "ads_tb_traffic_daily": "fa9e9d0b7627",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cart": "7849156f7cb5",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.fav": "c0f096596404",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.cart": "8aca57e2e63b",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.fav": "06c41b52efb1",
+   "dws_tb_user_day.pv": "e14ffd9c6b43",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "table.ads_tb_retention": {
+  "text": "944b4deb0841",
+  "sql": {
+   "ads_tb_retention": "2318e32463c2",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.uid": "ec6bbde81489",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "table.ads_tb_funnel": {
+  "text": "ea5db6cf1eaa",
+  "sql": {
+   "ads_tb_funnel": "1dc0d9b89720",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cart": "7849156f7cb5",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.fav": "c0f096596404",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "table.ads_tb_ad_daily": {
+  "text": "b685860509be",
+  "sql": {
+   "ads_tb_ad_daily": "0209abf3ded5",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.clk": "48893abf4828",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "table.ads_tb_segment": {
+  "text": "f708336e8168",
+  "sql": {
+   "ads_tb_segment": "22555233c907",
+   "dwd_tb_impression.clk": "48893abf4828",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.pv": "e14ffd9c6b43",
+   "dws_tb_user_day.uid": "ec6bbde81489",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "table.in_the_cloud": {
+  "text": "37a7f50df7d3",
+  "sql": {
+   "ods_tb_behavior": "a6a9dc06c9ac",
+   "ods_tb_impression": "74e24cb973ec",
+   "dws_tb_user_cate_day": "da298cd50de2",
+   "dws_tb_user_day": "e34fc85ee32f",
+   "dwd_tb_impression": "5858a2c8a52a",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cart": "7849156f7cb5",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.fav": "c0f096596404",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "rule.date_range": {
+  "text": "069492b8aa11",
+  "sql": {
+   "ads_tb_traffic_daily.dt": "7ec9885bbc5d",
+   "ads_tb_ad_daily.dt": "cfa277de6944",
+   "ads_tb_funnel.dt": "1440b37b3813",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "ods_tb_behavior.kind": "89ed85109efc"
+  }
+ },
+ "rule.not_available": {
+  "text": "0f79c7f9f9c7",
+  "sql": {}
+ },
+ "rule.category_code": {
+  "text": "dbc0843381ee",
+  "sql": {
+   "ads_tb_traffic_daily.category": "5229912e5ac6",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "rule.top_categories": {
+  "text": "dc50f7cf903b",
+  "sql": {
+   "ads_tb_traffic_daily.category": "5229912e5ac6",
+   "ads_tb_funnel.category": "0756d394d91e",
+   "ads_tb_ad_daily.category": "9107269bcc67",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79"
+  }
+ },
+ "rule.add_people": {
+  "text": "0c893bad4138",
+  "sql": {
+   "ads_tb_traffic_daily.active_users": "01e7db05e064",
+   "ads_tb_traffic_daily.buy_users": "11a4c57ec91e",
+   "ads_tb_ad_daily.users": "7165f9f7ab62",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "rule.ratio": {
+  "text": "8d3855995498",
+  "sql": {
+   "ads_tb_traffic_daily.buy_rate": "2cc281667806",
+   "ads_tb_funnel.buy_rate": "51672e3a3f64",
+   "ads_tb_ad_daily.ctr": "5dbed5e91693",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.clk": "48893abf4828",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79"
+  }
+ },
+ "rule.same_rows": {
+  "text": "cafd05a9ef83",
+  "sql": {
+   "ods_tb_behavior.ts": "b12293cfc48a"
+  }
+ },
+ "rule.other_days": {
+  "text": "9086256065f8",
+  "sql": {
+   "ods_tb_behavior.dt": "c1ca67f7d18e"
+  }
+ },
+ "rule.beijing_day": {
+  "text": "c1a10614f1a6",
+  "sql": {
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_impression.dt": "61e84914426b"
+  }
+ },
+ "rule.unknown": {
+  "text": "a0d460dc3840",
+  "sql": {
+   "ads_tb_segment.dim_value": "bda0815ad521",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "rule.profile_codes": {
+  "text": "679acbb95523",
+  "sql": {
+   "ads_tb_segment.dim_value": "bda0815ad521",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "rule.place": {
+  "text": "9164770b6192",
+  "sql": {
+   "ads_tb_ad_daily.place": "8321dea5b929",
+   "dwd_tb_impression.cate": "2fb5eaf9ac1b",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.place": "80e6afa85e11",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79"
+  }
+ },
+ "rule.who": {
+  "text": "2c5733c75765",
+  "sql": {}
+ },
+ "change.shared_tables": {
+  "text": "1f7538ad376d",
+  "sql": {
+   "dws_tb_user_cate_day": "da298cd50de2",
+   "dws_tb_user_day": "e34fc85ee32f",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cart": "7849156f7cb5",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.fav": "c0f096596404",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615"
+  }
+ },
+ "change.odd_profile": {
+  "text": "31e9d3bc8d82",
+  "sql": {
+   "ads_tb_segment.dim_value": "bda0815ad521",
+   "dwd_tb_impression.dt": "ff90cabf6670",
+   "dwd_tb_impression.uid": "d9d84e1f44a8",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "runbook.two_buy_rates": {
+  "text": "26383944e52f",
+  "sql": {
+   "ads_tb_traffic_daily.buy_rate": "2cc281667806",
+   "ads_tb_funnel.buy_rate": "51672e3a3f64",
+   "dws_tb_user_cate_day.buy": "3f257bf3601c",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.buy": "27668c7a66ce",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4"
+  }
+ },
+ "runbook.window": {
+  "text": "e98631590131",
+  "sql": {
+   "ads_tb_retention.back_7": "9c98d454302d",
+   "ads_tb_retention.back_3": "308cfb56718b",
+   "ads_tb_retention.back_1": "8bf26455619e",
+   "ads_tb_funnel.dt": "1440b37b3813",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.uid": "ec6bbde81489",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "dws_tb_user_cate_day.act": "e19072590c0a",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "ods_tb_behavior.kind": "89ed85109efc"
+  }
+ },
+ "runbook.split_pv": {
+  "text": "ae5c397a80ff",
+  "sql": {
+   "ads_tb_traffic_daily.pv": "cb72cfff9a8f",
+   "ads_tb_traffic_daily.active_users": "01e7db05e064",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.pv": "986f3d3d5ac4",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "dws_tb_user_day.pv": "e14ffd9c6b43",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "runbook.sudden_change": {
+  "text": "52353e4655bb",
+  "sql": {
+   "ads_tb_traffic_daily.active_users": "01e7db05e064",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ },
+ "runbook.impact": {
+  "text": "0f369ac5c073",
+  "sql": {
+   "dws_tb_user_cate_day": "da298cd50de2",
+   "dwd_tb_impression": "5858a2c8a52a",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.kind": "89ed85109efc",
+   "ods_tb_behavior.uid": "6547fc18b9b3",
+   "ods_tb_impression.ad": "d1d96e996565",
+   "ods_tb_impression.clk": "6c6bfc5cb01f",
+   "ods_tb_impression.dt": "61e84914426b",
+   "ods_tb_impression.place": "5c45c64c7c79",
+   "ods_tb_impression.uid": "20fee8019027"
+  }
+ },
+ "event.mayday": {
+  "text": "7faf68ce6f24",
+  "sql": {
+   "ads_tb_traffic_daily.dt": "7ec9885bbc5d",
+   "dws_tb_user_cate_day.cate": "b51d4d52bd3b",
+   "dws_tb_user_cate_day.dt": "97b46269db4e",
+   "dws_tb_user_cate_day.uid": "c503cecdf615",
+   "dws_tb_user_day.dt": "7d5b5883c7ba",
+   "ods_tb_behavior.cate": "4446b0f97cbc",
+   "ods_tb_behavior.dt": "c1ca67f7d18e",
+   "ods_tb_behavior.uid": "6547fc18b9b3"
+  }
+ }
+}

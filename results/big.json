@@ -1,0 +1,556 @@
+{
+ "rows": {
+  "ods_tb_behavior": {
+   "raw": 723268134,
+   "landed": 723268134,
+   "other": 154811
+  },
+  "ods_tb_impression": {
+   "raw": 26557961,
+   "landed": 26557961,
+   "other": 0
+  }
+ },
+ "sample": {
+  "ads_tb_traffic_daily": {
+   "rows": 93896,
+   "different": 0
+  },
+  "ads_tb_retention": {
+   "rows": 22,
+   "different": 0
+  },
+  "ads_tb_funnel": {
+   "rows": 63089,
+   "different": 0
+  },
+  "ads_tb_ad_daily": {
+   "rows": 19357,
+   "different": 0
+  },
+  "ads_tb_segment": {
+   "rows": 24,
+   "different": 0
+  }
+ },
+ "comparisons": {
+  "day": {
+   "raw": {
+    "rounds": 3,
+    "billed": 2.9377,
+    "billed_every_time": [
+     2.9377,
+     2.9377,
+     2.9377
+    ],
+    "read": 2.9377,
+    "seconds": 12.0,
+    "seconds_every_time": [
+     14.0,
+     9.0,
+     12.0
+    ],
+    "processor_seconds": 252,
+    "uneven": 1.22,
+    "machines": 62,
+    "parts": {
+     "cmp_day_from_raw": {
+      "billed": 2.9377,
+      "seconds": 12.0
+     }
+    }
+   },
+   "partition": {
+    "rounds": 3,
+    "billed": 0.1214,
+    "billed_every_time": [
+     0.1214,
+     0.1214,
+     0.1214
+    ],
+    "read": 0.1214,
+    "seconds": 7.0,
+    "seconds_every_time": [
+     6.0,
+     7.0,
+     9.0
+    ],
+    "processor_seconds": 12,
+    "uneven": 1.04,
+    "machines": 2,
+    "parts": {
+     "cmp_day_from_partition": {
+      "billed": 0.1214,
+      "seconds": 7.0
+     }
+    }
+   }
+  },
+  "merge": {
+   "direct": {
+    "rounds": 3,
+    "billed": 18.0699,
+    "billed_every_time": [
+     18.0699,
+     18.0699,
+     18.0699
+    ],
+    "read": 9.8049,
+    "seconds": 204.0,
+    "seconds_every_time": [
+     205.0,
+     154.0,
+     204.0
+    ],
+    "processor_seconds": 3514,
+    "uneven": 1.68,
+    "machines": 62,
+    "parts": {
+     "old_tb_traffic_daily": {
+      "billed": 5.8754,
+      "seconds": 44.0
+     },
+     "old_tb_retention": {
+      "billed": 2.9377,
+      "seconds": 29.0
+     },
+     "old_tb_funnel": {
+      "billed": 4.4066,
+      "seconds": 34.0
+     },
+     "old_tb_ad_daily": {
+      "billed": 0.2133,
+      "seconds": 29.0
+     },
+     "old_tb_segment": {
+      "billed": 4.6369,
+      "seconds": 40.0
+     }
+    }
+   },
+   "shared": {
+    "rounds": 3,
+    "billed": 5.2732,
+    "billed_every_time": [
+     5.2732,
+     5.2732,
+     5.2732
+    ],
+    "read": 5.1034,
+    "seconds": 189.0,
+    "seconds_every_time": [
+     158.0,
+     189.0,
+     382.0
+    ],
+    "processor_seconds": 2474,
+    "uneven": 1.28,
+    "machines": 76,
+    "parts": {
+     "ods_tb_behavior_and_dws_tb_user_cate_day": {
+      "billed": 3.6722,
+      "seconds": 59.0
+     },
+     "ods_tb_impression": {
+      "billed": 0.1395,
+      "seconds": 15.0
+     },
+     "dws_tb_user_day": {
+      "billed": 0.2951,
+      "seconds": 13.0
+     },
+     "dwd_tb_impression": {
+      "billed": 0.1594,
+      "seconds": 26.0
+     },
+     "ads_tb_traffic_daily": {
+      "billed": 0.3461,
+      "seconds": 12.0
+     },
+     "ads_tb_retention": {
+      "billed": 0.0127,
+      "seconds": 14.0
+     },
+     "ads_tb_funnel": {
+      "billed": 0.4019,
+      "seconds": 16.0
+     },
+     "ads_tb_ad_daily": {
+      "billed": 0.1387,
+      "seconds": 16.0
+     },
+     "ads_tb_segment": {
+      "billed": 0.1076,
+      "seconds": 11.0
+     }
+    }
+   },
+   "good_sql_unshared": 19.9087
+  },
+  "again": {
+   "all": {
+    "rounds": 3,
+    "billed": 3.9324,
+    "billed_every_time": [
+     3.9324,
+     3.9324,
+     3.9324
+    ],
+    "read": 3.7626,
+    "seconds": 131.0,
+    "seconds_every_time": [
+     119.0,
+     131.0,
+     316.0
+    ],
+    "processor_seconds": 1014,
+    "uneven": 1.28,
+    "machines": 190,
+    "parts": {
+     "dws_tb_user_cate_day from the landed log": {
+      "billed": 2.4709,
+      "seconds": 19.0
+     },
+     "dws_tb_user_day": {
+      "billed": 0.2951,
+      "seconds": 13.0
+     },
+     "dwd_tb_impression": {
+      "billed": 0.1594,
+      "seconds": 26.0
+     },
+     "ads_tb_traffic_daily": {
+      "billed": 0.3461,
+      "seconds": 12.0
+     },
+     "ads_tb_retention": {
+      "billed": 0.0127,
+      "seconds": 14.0
+     },
+     "ads_tb_funnel": {
+      "billed": 0.4019,
+      "seconds": 16.0
+     },
+     "ads_tb_ad_daily": {
+      "billed": 0.1387,
+      "seconds": 16.0
+     },
+     "ads_tb_segment": {
+      "billed": 0.1076,
+      "seconds": 11.0
+     }
+    }
+   },
+   "new_day": {
+    "rounds": 3,
+    "billed": 0.3828,
+    "billed_every_time": [
+     0.3828,
+     0.3828,
+     0.3828
+    ],
+    "read": 0.3208,
+    "seconds": 56.0,
+    "seconds_every_time": [
+     56.0,
+     53.0,
+     69.0
+    ],
+    "processor_seconds": 131,
+    "uneven": 2.02,
+    "machines": 5,
+    "parts": {
+     "dws_tb_user_cate_day_day": {
+      "billed": 0.1222,
+      "seconds": 8.0
+     },
+     "dws_tb_user_day_day": {
+      "billed": 0.0137,
+      "seconds": 3.0
+     },
+     "dwd_tb_impression_day": {
+      "billed": 0.0233,
+      "seconds": 8.0
+     },
+     "ads_tb_traffic_daily_day": {
+      "billed": 0.0154,
+      "seconds": 4.0
+     },
+     "ads_tb_retention_day": {
+      "billed": 0.0048,
+      "seconds": 9.0
+     },
+     "ads_tb_funnel_day": {
+      "billed": 0.0792,
+      "seconds": 11.0
+     },
+     "ads_tb_ad_daily_day": {
+      "billed": 0.0173,
+      "seconds": 4.0
+     },
+     "ads_tb_segment_day": {
+      "billed": 0.1069,
+      "seconds": 10.0
+     }
+    }
+   }
+  },
+  "write": {
+   "by_day": {
+    "rounds": 3,
+    "billed": 3.6722,
+    "billed_every_time": [
+     3.6722,
+     3.6722,
+     3.6722
+    ],
+    "read": 3.6722,
+    "seconds": 159.0,
+    "seconds_every_time": [
+     83.0,
+     159.0,
+     180.0
+    ],
+    "processor_seconds": 3285,
+    "uneven": 2.44,
+    "machines": 76,
+    "parts": {
+     "by_day": {
+      "billed": 3.6722,
+      "seconds": 159.0
+     }
+    }
+   },
+   "by_day_and_user": {
+    "rounds": 3,
+    "billed": 3.6722,
+    "billed_every_time": [
+     3.6722,
+     3.6722,
+     3.6722
+    ],
+    "read": 3.6722,
+    "seconds": 59.0,
+    "seconds_every_time": [
+     50.0,
+     59.0,
+     82.0
+    ],
+    "processor_seconds": 2041,
+    "uneven": 1.01,
+    "machines": 76,
+    "parts": {
+     "ods_tb_behavior_and_dws_tb_user_cate_day": {
+      "billed": 3.6722,
+      "seconds": 59.0
+     }
+    }
+   }
+  },
+  "machines": {
+   "given": {
+    "rounds": 3,
+    "billed": 0.697,
+    "billed_every_time": [
+     0.697,
+     0.697,
+     0.697
+    ],
+    "read": 0.563,
+    "seconds": 109.0,
+    "seconds_every_time": [
+     106.0,
+     109.0,
+     147.0
+    ],
+    "processor_seconds": 336,
+    "uneven": 1.23,
+    "machines": 5,
+    "parts": {
+     "dws_tb_user_day as given": {
+      "billed": 0.2951,
+      "seconds": 29.0
+     },
+     "ads_tb_funnel as given": {
+      "billed": 0.4019,
+      "seconds": 82.0
+     }
+    }
+   },
+   "more": {
+    "rounds": 3,
+    "billed": 0.697,
+    "billed_every_time": [
+     0.697,
+     0.697,
+     0.697
+    ],
+    "read": 0.563,
+    "seconds": 26.0,
+    "seconds_every_time": [
+     26.0,
+     25.0,
+     133.0
+    ],
+    "processor_seconds": 163,
+    "uneven": 1.25,
+    "machines": 24,
+    "parts": {
+     "dws_tb_user_day": {
+      "billed": 0.2951,
+      "seconds": 13.0
+     },
+     "ads_tb_funnel": {
+      "billed": 0.4019,
+      "seconds": 16.0
+     }
+    }
+   }
+  },
+  "skew": {
+   "plain": {
+    "rounds": 3,
+    "billed": 3.7064,
+    "billed_every_time": [
+     3.7064,
+     3.7064,
+     3.7064
+    ],
+    "read": 2.4709,
+    "seconds": 22.0,
+    "seconds_every_time": [
+     26.0,
+     10.0,
+     22.0
+    ],
+    "processor_seconds": 267,
+    "uneven": 1.33,
+    "machines": 26,
+    "parts": {
+     "cmp_people_plain": {
+      "billed": 3.7064,
+      "seconds": 22.0
+     }
+    }
+   },
+   "plain_100": {
+    "rounds": 3,
+    "billed": 3.7064,
+    "billed_every_time": [
+     3.7064,
+     3.7064,
+     3.7064
+    ],
+    "read": 2.4709,
+    "seconds": 24.0,
+    "seconds_every_time": [
+     10.0,
+     52.0,
+     24.0
+    ],
+    "processor_seconds": 276,
+    "uneven": 3.96,
+    "machines": 100,
+    "parts": {
+     "cmp_people_plain_100": {
+      "billed": 3.7064,
+      "seconds": 24.0
+     }
+    }
+   },
+   "switch_100": {
+    "rounds": 3,
+    "billed": 3.7064,
+    "billed_every_time": [
+     3.7064,
+     3.7064,
+     3.7064
+    ],
+    "read": 2.4709,
+    "seconds": 15.0,
+    "seconds_every_time": [
+     15.0,
+     12.0,
+     15.0
+    ],
+    "processor_seconds": 292,
+    "uneven": 1.07,
+    "machines": 100,
+    "parts": {
+     "cmp_people_switch_100": {
+      "billed": 3.7064,
+      "seconds": 15.0
+     }
+    }
+   },
+   "two_steps_100": {
+    "rounds": 3,
+    "billed": 2.4709,
+    "billed_every_time": [
+     2.4709,
+     2.4709,
+     2.4709
+    ],
+    "read": 2.4709,
+    "seconds": 10.0,
+    "seconds_every_time": [
+     8.0,
+     10.0,
+     28.0
+    ],
+    "processor_seconds": 202,
+    "uneven": 1.07,
+    "machines": 100,
+    "parts": {
+     "cmp_people_two_steps_100": {
+      "billed": 2.4709,
+      "seconds": 10.0
+     }
+    }
+   }
+  }
+ },
+ "same": {
+  "old_tb_traffic_daily = ads_tb_traffic_daily": true,
+  "ads_tb_traffic_daily_day = ads_tb_traffic_daily": true,
+  "old_tb_retention = ads_tb_retention": true,
+  "ads_tb_retention_day = ads_tb_retention": true,
+  "old_tb_funnel = ads_tb_funnel": true,
+  "ads_tb_funnel_day = ads_tb_funnel": true,
+  "old_tb_ad_daily = ads_tb_ad_daily": true,
+  "ads_tb_ad_daily_day = ads_tb_ad_daily": true,
+  "old_tb_segment = ads_tb_segment": true,
+  "ads_tb_segment_day = ads_tb_segment": true,
+  "ods_tb_behavior_try = ods_tb_behavior": true,
+  "dws_tb_user_cate_day_try = dws_tb_user_cate_day": true,
+  "cmp_day_from_partition = cmp_day_from_raw": true,
+  "cmp_people_plain_100 = cmp_people_plain": true,
+  "cmp_people_switch_100 = cmp_people_plain": true,
+  "cmp_people_two_steps_100 = cmp_people_plain": true
+ },
+ "shares": {
+  "merged": 0.2918,
+  "new_day": 0.0973,
+  "one_day": 0.0413
+ },
+ "criteria": {
+  "every_row": {
+   "value": 0,
+   "met": true
+  },
+  "sample": {
+   "value": 0,
+   "met": true
+  },
+  "merged": {
+   "value": 0.2918,
+   "limit": 0.5,
+   "met": true
+  },
+  "new_day": {
+   "value": 0.0973,
+   "limit": 0.15,
+   "met": true
+  }
+ }
+}

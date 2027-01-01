@@ -567,6 +567,28 @@ def test_the_questions_of_the_second_business(built, tmp_path):
     assert tables == {"p08": {"ads_tb_segment"}, "q16": {"ads_tb_funnel"}, "q24": {"ads_tb_ad_daily"}, "q25": {"ads_tb_traffic_daily", "ads_tb_retention", "ads_tb_segment"}}
 
 
+def test_the_real_reports_carry_the_documents_and_the_questions(tmp_path):
+    """The files that came down from MaxCompute: every document holds, and the locked questions are what they give."""
+    from eval import lock, taobao_make
+    from shop import docs, faults
+    db = reports.load(reports.FILES, tmp_path/"taobao.duckdb")
+    assert docs.doubtful(faults.connect(db=db), business.TAOBAO.knowledge, business.queries()) == {}
+    taobao_make.main(tmp_path, reports.FILES, db)
+    for name in ("taobao_dev", "taobao_test"):
+        assert (tmp_path/f"{name}.jsonl").read_text(encoding="utf-8") == (taobao_make.HERE/f"{name}.jsonl").read_text(encoding="utf-8"), name
+    assert lock.changed("taobao_questions") == [] == lock.changed("taobao_program")
+
+
+def test_the_numbers_of_the_comparisons():
+    """results/big.json is what the records give, and the criteria that need no model are met."""
+    from report import big
+    read = lambda path: json.loads((big.ROOT/path).read_text(encoding="utf-8"))
+    steps = read("big/runs/official.json")["steps"]
+    out = big.results(read("big/runs/compare.json"), steps["每一行的去处"], steps["抽 1% 用户核对"])
+    assert json.loads(json.dumps(out)) == read("results/big.json") and all(c["met"] for c in out["criteria"].values())
+    assert out["rows"]["ods_tb_behavior"]["raw"] == 723268134 and out["comparisons"]["merge"]["direct"]["billed"] > 3*out["comparisons"]["merge"]["shared"]["billed"]
+
+
 def test_the_first_evening(tmp_path, monkeypatch):
     odps = Odps()
     cloud = Cloud(odps, tmp_path/"scanned.json", limit=1e9)
