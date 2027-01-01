@@ -28,6 +28,22 @@ Ask a question about the business in plain Chinese. The agent reads the company'
 
 All 31 wrong answers were read and sorted; see the [report](docs/report.md).
 
+## A second business: 723 million rows of Taobao's log
+
+Olist has 1.55 million rows and is computed in seconds, which says nothing about performance. So the public log of user actions on Taobao was added, and turned into five reports on Alibaba Cloud's MaxCompute ([`big/`](big)).
+
+![Billed volume](docs/big.en.png)
+
+- **All five reports for 5.27 GB of billed input instead of 18.07 GB, 71% less.** The raw log is read once, and everything after it uses shared summary tables.
+- **A new day costs 9.7%** of computing all 22 days again.
+- **No row lost, none wrong.** For 1% of the users, a separate program worked the reports out locally, and all 176,388 rows agree.
+- **Skew while writing**: handing out rows by day gave the busiest machine 2.3 times the average. By day and user, the median time fell from 159 to 59 seconds.
+- The total time did not get shorter. What was saved is the volume that is read.
+
+The same agent serves these reports as well: its program is unchanged, only data, lineage and documents are new. 40 questions are written and locked, and their results will be added here.
+
+Every comparison, what did not help, and the limits are in [this report](docs/big.md) (Chinese).
+
 ## What is inside
 
 - **Warehouse** ([`sql/`](sql)): 20 queries from nine source tables to eight reports. Three pieces of repeated work were merged, and every report stayed the same row by row.
@@ -59,9 +75,10 @@ Also without a key: `python -m shop.lineage ads_finance_monthly.income`, `python
 | `sql/`, `sql_before/` | the queries, and the reports before repeated work was merged |
 | `knowledge/` | metrics, tables, business rules, changes, troubleshooting |
 | `shop/` | warehouse, lineage, quality checks, search, tools, agent, MCP server, web page |
-| `eval/` | 120 questions, scoring rules, runner, locks |
+| `big/` | Taobao's log: SQL for MaxCompute, six comparisons, the local check, 37 documents, every run |
+| `eval/` | 120 and 40 questions for the two businesses, scoring rules, runner, locks |
 | `runs/`, `results/` | the log of every run, and what was computed from them |
 | `report/` | statistics, separate check, figure, replay |
 | `tests/` | unit tests with a scripted model |
 
-Data: [olist/work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT licence, downloaded when you build, not part of this repository.
+Data: [olist/work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT licence, downloaded when you build. Taobao's log is a public dataset inside MaxCompute; this repository holds only counts.
