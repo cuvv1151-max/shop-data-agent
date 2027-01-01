@@ -92,20 +92,20 @@ def why_different(sql, again, before):
 def replay(rows, asked, data):
     """Runs the queries of the logs again on the warehouse and counts those that give the same rows, and the others by their reason. Questions with a
     fault are left out, since their queries saw another version of the data."""
-    count = collections.Counter()
+    count, wanted = collections.Counter(), {}
+    for r in rows:
+        for e in r["events"]:
+            result = e.get("result", {})
+            if e["kind"] == "tool" and e["name"] == "run_sql" and not asked[r["id"]]["fault"] and "rows" in result and "note" not in result:
+                wanted.setdefault(json.loads(e["arguments"])["sql"], result["rows"])
+    if not wanted:
+        return count
     plain = lambda x: None if x is None else round(float(x), 4) if isinstance(x, (int, float)) and not isinstance(x, bool) or type(x).__name__ == "Decimal" else x if isinstance(x, bool) else str(x)
     with duckdb.connect(":memory:") as con:
         con.execute(f"attach '{(ROOT/'data'/data).as_posix()}' as shop (read_only); set search_path = 'shop.main'")
-        seen = set()
-        for r in rows:
-            for e in r["events"]:
-                result = e.get("result", {})
-                if e["kind"] != "tool" or e["name"] != "run_sql" or asked[r["id"]]["fault"] or "rows" not in result or "note" in result or e["arguments"] in seen:
-                    continue
-                seen.add(e["arguments"])
-                sql = json.loads(e["arguments"])["sql"]
-                again, before = (collections.Counter(tuple(plain(x) for x in row) for row in rows) for rows in (con.execute(sql).fetchall(), result["rows"]))
-                count["一样" if again == before else why_different(sql, again, before) or "说不清"] += 1
+        for sql, told in wanted.items():
+            again, before = (collections.Counter(tuple(plain(x) for x in row) for row in rows) for rows in (con.execute(sql).fetchall(), told))
+            count["一样" if again == before else why_different(sql, again, before) or "说不清"] += 1
     return count
 
 
