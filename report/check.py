@@ -1,7 +1,8 @@
-"""Works out the results of the test once more, with nothing from shop/ or eval/: it reads the logs, the questions and the locks,
+"""Works out the results of a test once more, with nothing from shop/ or eval/: it reads the logs, the questions and the locks,
 judges every answer by the rules in plan.md, draws its own samples, and runs the recorded queries again.
 
     python report/check.py                       # runs/test against results/test.json
+    python report/check.py taobao_test           # runs/taobao_test against results/taobao_test.json
 """
 import collections
 import hashlib
@@ -14,7 +15,9 @@ import duckdb
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-ARMS = ("schema", "first", "final")
+TESTS = dict(                                # the ways that were compared, the locks, and the warehouse the queries ran on
+    test=(("schema", "first", "final"), ("questions", "program"), "shop.duckdb"),
+    taobao_test=(("schema", "final"), ("taobao_questions", "taobao_program"), "taobao.duckdb"))
 load = lambda path: json.loads(Path(path).read_text(encoding="utf-8"))
 lines = lambda path: [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines() if x]
 
@@ -66,10 +69,10 @@ def is_right(q, a):
     return True
 
 
-def locks():
+def locks(parts):
     """The files that differ from what was locked."""
     bad = []
-    for part in ("questions", "program"):
+    for part in parts:
         for name, print_ in load(ROOT/"eval"/f"lock_{part}.json").items():
             if hashlib.sha256((ROOT/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != print_:
                 bad.append(name)
@@ -86,13 +89,13 @@ def why_different(sql, again, before):
     return "只取前几行，又没有排出唯一的次序" if re.search(r"\blimit\s+\d+", sql, re.I) else None
 
 
-def replay(rows, asked):
+def replay(rows, asked, data):
     """Runs the queries of the logs again on the warehouse and counts those that give the same rows, and the others by their reason. Questions with a
     fault are left out, since their queries saw another version of the data."""
     count = collections.Counter()
     plain = lambda x: None if x is None else round(float(x), 4) if isinstance(x, (int, float)) and not isinstance(x, bool) or type(x).__name__ == "Decimal" else x if isinstance(x, bool) else str(x)
     with duckdb.connect(":memory:") as con:
-        con.execute(f"attach '{(ROOT/'data'/'shop.duckdb').as_posix()}' as shop (read_only); set search_path = 'shop.main'")
+        con.execute(f"attach '{(ROOT/'data'/data).as_posix()}' as shop (read_only); set search_path = 'shop.main'")
         seen = set()
         for r in rows:
             for e in r["events"]:
@@ -106,9 +109,10 @@ def replay(rows, asked):
     return count
 
 
-def main(folder=ROOT/"runs"/"test", results=ROOT/"results"/"test.json"):
-    asked, told, problems = {q["id"]: q for q in lines(ROOT/"eval"/"test.jsonl")}, load(results), []
-    logs = {arm: lines(Path(folder)/f"{arm}.jsonl") for arm in ARMS}
+def main(folder=None, results=None, name="test"):
+    arms, parts, data = TESTS[name]
+    asked, told, problems = {q["id"]: q for q in lines(ROOT/"eval"/f"{name}.jsonl")}, load(results or ROOT/"results"/f"{name}.json"), []
+    logs = {arm: lines(Path(folder or ROOT/"runs"/name)/f"{arm}.jsonl") for arm in arms}
 
     def same(name, mine, theirs, room=1e-9):
         ok = abs(mine-theirs) <= room
@@ -119,10 +123,10 @@ def main(folder=ROOT/"runs"/"test", results=ROOT/"results"/"test.json"):
     expected = {(q, k) for q in asked for k in range(3)}
     for arm, rows in logs.items():
         if sorted((r["id"], r["repeat"]) for r in rows) != sorted(expected):
-            problems.append(f"{arm} 的记录不是 80 题各 3 遍")
+            problems.append(f"{arm} 的记录不是 {len(asked)} 题各 3 遍")
         if [r["id"] for r in rows if r["question"] != asked[r["id"]]["question"]]:
             problems.append(f"{arm} 的题目文字和锁定的不同")
-    right = {arm: {q: [] for q in asked} for arm in ARMS}
+    right = {arm: {q: [] for q in asked} for arm in arms}
     for arm, rows in logs.items():
         for r in rows:
             right[arm][r["id"]].append(is_right(asked[r["id"]], r["answer"]))
@@ -135,28 +139,29 @@ def main(folder=ROOT/"runs"/"test", results=ROOT/"results"/"test.json"):
         same(f"{arm} 依据正确", float(np.mean(cited)) if cited else 0, told["arms"][arm]["sourced"] or 0)
         same(f"{arm} 花费", sum(r["yuan"] for r in rows), told["arms"][arm]["yuan"], 1e-6)
     rng = np.random.default_rng(7)
-    for name, d in told["differences"].items():
-        b, a = name.split("-")
+    for pair, d in told["differences"].items():
+        b, a = pair.split("-")
         gain = np.array([np.mean(right[b][q])-np.mean(right[a][q]) for q in asked])
         means = gain[rng.integers(0, len(gain), (20000, len(gain)))].mean(1)
-        same(f"{name} 差多少", gain.mean(), d["difference"])
+        same(f"{pair} 差多少", gain.mean(), d["difference"])
         for side, x, y in zip(("下限", "上限"), np.quantile(means, (.025, .975)), d["interval"]):
-            same(f"{name} 区间{side}（另抽一次）", x, y, .01)
-    if bad := locks():
+            same(f"{pair} 区间{side}（另抽一次）", x, y, max(.01, .5/len(asked)))         # a mean of thirds moves in steps, large ones when the questions are few
+    if bad := locks(parts):
         problems.append(f"锁定后改过：{'、'.join(bad)}")
-    again = replay([r for rows in logs.values() for r in rows], asked)
+    again = replay([r for rows in logs.values() for r in rows], asked, data)
     print(f"日志里的 {sum(again.values()):,} 条查询重跑："+"，".join(f"{k} {n:,}" for k, n in again.most_common()))
     if again["说不清"]:
         problems.append("重跑的查询和日志不符")
     final = right["final"]
     share = np.mean([x for xs in final.values() for x in xs])
-    verdict = [bool(share >= .8 and told["differences"]["final-schema"]["difference"] >= .2 and told["differences"]["final-schema"]["interval"][0] > 0),
-               told["arms"]["final"]["sourced"] >= .9, told["arms"]["final"]["refused_rightly"] >= .9]
-    if verdict != [c["passed"] for c in told["criteria"][:3]]:
-        problems.append("前三条判定和报告不同")
+    gain = told["differences"]["final-schema"]
+    verdict = [bool(share >= .75)] if name != "test" else [bool(share >= .8 and gain["difference"] >= .2 and gain["interval"][0] > 0),
+                                                           told["arms"]["final"]["sourced"] >= .9, told["arms"]["final"]["refused_rightly"] >= .9]
+    if verdict != [c["passed"] for c in told["criteria"][:len(verdict)]]:
+        problems.append("判定和报告不同")
     print("\n全部一致" if not problems else "\n有问题："+"；".join(problems))
     return not problems
 
 
 if __name__ == "__main__":
-    sys.exit(0 if main(*map(Path, sys.argv[1:])) else 1)
+    sys.exit(0 if main(name=sys.argv[1] if sys.argv[1:] else "test") else 1)
